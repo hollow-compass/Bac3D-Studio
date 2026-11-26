@@ -1,0 +1,23 @@
+#!/bin/sh
+# Garde-fou : codemap.md doit etre a jour avant chaque commit.
+# Le fichier est genere (ignore par Git) : le regenerer, pas le commiter.
+#   node scripts/generate-codemap.cjs
+# Contournement volontaire : git commit --no-verify
+
+if [ ! -f scripts/generate-codemap.cjs ]; then
+  exit 0
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node introuvable, verification de codemap.md ignoree." >&2
+  exit 0
+fi
+
+if ! node scripts/generate-codemap.cjs --check >/dev/null 2>&1; then
+  echo "" >&2
+  echo "pre-commit: codemap.md est perime (code ou doc modifie)." >&2
+  echo "  Corriger : node scripts/generate-codemap.cjs" >&2
+  echo "  Puis relancer le commit. (codemap.md reste non versionne)" >&2
+  echo "" >&2
+  exit 1
+fi
