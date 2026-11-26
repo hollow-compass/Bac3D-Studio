@@ -9,6 +9,13 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 - Régénérer : `node scripts/generate-codemap.cjs` (après toute modif structurelle ; les ancres sont re-localisées à chaque run, la carte ne peut pas dériver).
 - Surcharges curées : `codemap.config.json` (rôles, table d'ancrage, invariants).
 
+## Git
+
+- Dépôt **local**, branche `main`, **aucune remote**. Identité en config **locale** du dépôt (`git config user.name` / `user.email`), pas en global.
+- `git` = MinGit portable (`%LOCALAPPDATA%\Programs\MinGit\cmd`) : absent du PATH des shells déjà ouverts, présent dans les nouveaux.
+- Jamais versionnés (`.gitignore`) : `node_modules/`, `dist/`, `release/`, `build/`, `coverage/`, `*.tsbuildinfo`, `codemap.md`.
+- `codemap.md` est **généré** : après une modif structurelle, `node scripts/generate-codemap.cjs --check` (exit 1 = carte périmée), régénérer — mais ne pas commiter la carte.
+
 ## Commandes
 
 | Commande | Rôle |
