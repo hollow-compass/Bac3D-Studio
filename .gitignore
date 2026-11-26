@@ -1,0 +1,19 @@
+# Dependances
+node_modules/
+
+# Artefacts de build
+dist/
+release/
+build/
+coverage/
+*.tsbuildinfo
+
+# Etat local / journaux
+*.log
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Docs generees
+codemap.md

@@ -1,0 +1,148 @@
+{
+  "title": "Code map — Bac3D Studio",
+  "subtitle": "> Générateur paramétrique de bacs de résine époxy (.STL / .3MF) — Vite 8 + React 19 + TypeScript, build portable Windows (WebView2) et bundle HTML hors-ligne.",
+  "exclude": ["public/**", "release/**", "build/**"],
+  "entryPoints": ["src/main.tsx", "scripts/build-portable.mjs", "scripts/prepare-release.mjs"],
+  "domScan": ["src"],
+  "roles": {
+    "src/main.tsx": "Point d’entrée React : monte `<App />` dans `#root`.",
+    "src/App.tsx": "Composant racine : état global, orchestration découpe, exports, sauvegarde, chord clavier.",
+    "src/lib/geometry.ts": "Moteur géométrique : résolution des paramètres, génération des triangles, capacité résine, stats bed-fit.",
+    "src/lib/types.ts": "Types + données : `PARAM_LIMITS`, `PRINTERS`, `PRESETS`, `FILAMENT_COLORS`, `APP_VERSION`, `CHANGELOG`.",
+    "src/lib/sceneBuilders.ts": "Construction de la scène 3D Three.js (plateau, bacs, cotes).",
+    "src/lib/exporters.ts": "Écriture des exports : STL binaire, 3MF (ZIP + CRC32), placement des pièces découpées.",
+    "src/lib/manifoldSplit.ts": "Découpe booléenne via manifold-3d (WASM) + validation maillage fermé.",
+    "src/lib/settingsBridge.ts": "Persistance des réglages (WebView2 ↔ navigateur) et sanitization.",
+    "src/lib/windowsPackager.ts": "Génération du hôte C# WebView2 + script `.bat` d’installation portable.",
+    "src/lib/bac3dCore.ts": "Barrel : ré-exports de l’API publique.",
+    "src/components/BinViewport3D.tsx": "Viewport Three.js : scène, caméra, labels, aperçu de découpe.",
+    "src/components/InspectorPanel.tsx": "Panneau de réglages (champs numériques, sliders, préréglages).",
+    "src/components/NumericInput.tsx": "Champ numérique réutilisable.",
+    "src/components/ParamSlider.tsx": "Slider réutilisable.",
+    "src/components/ChangelogModal.tsx": "Modal des notes de version.",
+    "src/components/StatsBar.tsx": "Barre de statistiques (poids, volume, compatibilité plateau).",
+    "src/index.css": "Thème Tailwind 4 + variables CSS.",
+    "scripts/build-portable.mjs": "Build du bundle HTML hors-ligne (IIFE) dans `public/`.",
+    "scripts/prepare-release.mjs": "Prépare la release : compile le packager, émet `.bat` + `LISEZMOI.txt`.",
+    "index.html": "Coquille SPA (un seul id : `root`).",
+    "scripts/generate-codemap.cjs": "Générateur de cette carte (copie du moteur partagé `I:\\IA Apps\\.codemap`)."
+  },
+  "jumpTable": [
+    { "task": "Plages de paramètres (min/max)", "file": "src/lib/types.ts", "token": "export const PARAM_LIMITS = {" },
+    { "task": "Ajouter / dimensionner une imprimante (plateau XYZ)", "file": "src/lib/types.ts", "token": "export const PRINTERS: Record<string, PrinterSpec> = {" },
+    { "task": "Éditer les préréglages", "file": "src/lib/types.ts", "token": "export const PRESETS: Record<PresetKey, BacParams> = {" },
+    { "task": "Bump de version applicative", "file": "src/lib/types.ts", "token": "export const APP_VERSION" },
+    { "task": "Règles de dérivation géométrique / clamps", "file": "src/lib/geometry.ts", "token": "export function resolveBinGeometry(" },
+    { "task": "Génération du maillage (triangles)", "file": "src/lib/geometry.ts", "token": "export function generateBinTriangles(" },
+    { "task": "Capacité résine (mL)", "file": "src/lib/geometry.ts", "token": "export function computeInternalCapacityMl(" },
+    { "task": "Compatibilité plateau / stats mesh", "file": "src/lib/geometry.ts", "token": "export function computeMeshStats(" },
+    { "task": "Contrôle pré-export (maillage fermé)", "file": "src/App.tsx", "token": "const confirmExport = async" },
+    { "task": "Ordonnanceur de découpe (debounce)", "file": "src/App.tsx", "token": "const runPendingSplit = " },
+    { "task": "Handlers d’export (3MF / STL / découpe)", "file": "src/App.tsx", "token": "const handleExport3MF = async" },
+    { "task": "Convention de nommage des fichiers exportés", "file": "src/lib/exporters.ts", "token": "export function getExportFilename(" },
+    { "task": "Écriture STL binaire (en-tête unités)", "file": "src/lib/exporters.ts", "token": "export function exportSTLBlob(" },
+    { "task": "Écriture 3MF (ZIP + CRC32)", "file": "src/lib/exporters.ts", "token": "export function export3MFBlob(" },
+    { "task": "Placement des pièces découpées sur le plateau", "file": "src/lib/exporters.ts", "token": "export function layoutSplitParts(" },
+    { "task": "Contrôle maillage fermé (Manifold)", "file": "src/lib/manifoldSplit.ts", "token": "export async function checkClosedMesh(" },
+    { "task": "Constantes de la clé d’assemblage", "file": "src/lib/manifoldSplit.ts", "token": "const KEY_WALL_MARGIN = 0.8;" },
+    { "task": "Chargement / persistance des réglages", "file": "src/lib/settingsBridge.ts", "token": "export function loadInitialConfig(" },
+    { "task": "Génération du `.bat` portable + hôte WebView2", "file": "src/lib/windowsPackager.ts", "token": "export function generateWindowsPortableBat(" },
+    { "task": "Scène 3D du plateau d’impression", "file": "src/lib/sceneBuilders.ts", "token": "export function rebuildPrintBedGroup(" }
+  ],
+  "symbols": {
+    "src/lib/geometry.ts": ["createRoundedLoop", "resolveBinGeometry", "generateBinTriangles", "computeInternalCapacityMl", "computeMeshVolumeCm3", "computeMeshStats"],
+    "src/lib/types.ts": ["PARAM_LIMITS", "PRINTERS", "PRESETS", "FILAMENT_COLORS", "INITIAL_CONFIG", "clamp", "sanitizeBacParams", "getPrinterSpec"],
+    "src/lib/exporters.ts": ["getExportFilename", "exportSTLBlob", "export3MFBlob", "layoutSplitParts", "exportSplit3MFBlob", "exportSplitStlZip", "triggerDownload"],
+    "src/lib/manifoldSplit.ts": ["checkClosedMesh", "splitClosedMesh"],
+    "src/lib/sceneBuilders.ts": ["clearGroupResources", "detectSoftwareWebGL", "rebuildPrintBedGroup", "buildBinMeshPair", "rebuildDimensionsGroup"],
+    "src/lib/settingsBridge.ts": ["serializeSettings", "parseSavedSettings", "loadInitialConfig", "initWebViewSettingsSync"],
+    "src/lib/windowsPackager.ts": ["sanitizeAppVersion", "toAssemblyVersion", "buildDpiManifestXml", "buildWebView2HostCs", "generateWindowsPortableBat", "generateReadmeTxt"],
+    "src/App.tsx": ["confirmExport", "handleExport3MF", "handleExportSTL", "handleExportSplit", "handleDownloadExePack", "notify", "scheduleSplitRun"]
+  },
+  "symbolRoles": {
+    "src/lib/geometry.ts": {
+      "createRoundedLoop": "Contour arrondi du bac (2D).",
+      "resolveBinGeometry": "Applique les clamps (PARAM_LIMITS, paroi, fond) et renvoie la géométrie résolue.",
+      "generateBinTriangles": "Produit les triangles du bac + du couvercle (faces, nervures, bec verseur).",
+      "computeInternalCapacityMl": "Capacité utile en mL à partir du maillage interne.",
+      "computeMeshVolumeCm3": "Volume du maillage en cm³.",
+      "computeMeshStats": "Poids, volume, compatibilité plateau (tolérance 0,01 mm)."
+    },
+    "src/lib/types.ts": {
+      "PARAM_LIMITS": "Bornes min/max de tous les paramètres (source de vérité du clamp).",
+      "PRINTERS": "Imprimantes supportées (plateau XYZ, filament).",
+      "PRESETS": "Préréglages par profil d’impression.",
+      "FILAMENT_COLORS": "Palette filament.",
+      "INITIAL_CONFIG": "Configuration par défaut.",
+      "clamp": "Clamp générique dans [min, max].",
+      "sanitizeBacParams": "Sanitize des paramètres chargés depuis le disque.",
+      "getPrinterSpec": "Lookup d’une imprimante par id."
+    },
+    "src/lib/exporters.ts": {
+      "getExportFilename": "Convention de nommage des exports.",
+      "exportSTLBlob": "Écriture STL binaire (unités mm dans l’en-tête).",
+      "export3MFBlob": "Archive 3MF (ZIP + CRC32 maison).",
+      "layoutSplitParts": "Placement en grille des pièces découpées sur le plateau.",
+      "exportSplit3MFBlob": "3MF multi-pièces (découpe).",
+      "exportSplitStlZip": "ZIP de STL séparés (découpe).",
+      "triggerDownload": "Téléchargement navigateur (Blob + <a>)."
+    },
+    "src/lib/manifoldSplit.ts": {
+      "checkClosedMesh": "Valide que le maillage est fermé (manifold) — obligatoire avant export.",
+      "splitClosedMesh": "Découpe booléenne X/Y via manifold-3d."
+    },
+    "src/lib/sceneBuilders.ts": {
+      "clearGroupResources": "Libère les géométries/matériaux Three.js (anti-fuite GPU).",
+      "detectSoftwareWebGL": "Détecte le rendu logiciel (WebGL non accéléré).",
+      "rebuildPrintBedGroup": "Plateau d’impression + bacs + cotes.",
+      "buildBinMeshPair": "Maillage du bac et de son couvercle.",
+      "rebuildDimensionsGroup": "Cotes dimensionnelles."
+    },
+    "src/lib/settingsBridge.ts": {
+      "serializeSettings": "Sérialisation des réglages.",
+      "parseSavedSettings": "Lecture + sanitize des réglages enregistrés.",
+      "loadInitialConfig": "Charge la config initiale (WebView2 ou localStorage).",
+      "initWebViewSettingsSync": "Pont de synchronisation WebView2."
+    },
+    "src/lib/windowsPackager.ts": {
+      "sanitizeAppVersion": "Normalise la version pour le packaging.",
+      "toAssemblyVersion": "Version .NET à 4 composantes (sinon csc.exe CS0647).",
+      "buildDpiManifestXml": "Manifeste DPI de l’hôte Windows.",
+      "buildWebView2HostCs": "Génère le hôte C# WebView2.",
+      "generateWindowsPortableBat": "Génère le `.bat` d’installation portable (SHA-256 NuGet épinglé).",
+      "generateReadmeTxt": "Génère le `LISEZMOI.txt` de la release."
+    },
+    "src/App.tsx": {
+      "confirmExport": "Contrôle pré-export : maillage fermé + triangles dégénérés.",
+      "handleExport3MF": "Export 3MF (pièce unique ou découpe).",
+      "handleExportSTL": "Export STL.",
+      "handleExportSplit": "Export de la découpe.",
+      "handleDownloadExePack": "Télécharge le pack portable Windows.",
+      "notify": "Toast de feedback (FR).",
+      "scheduleSplitRun": "Planifie la découpe (debounce)."
+    }
+  },
+  "invariants": [
+    { "title": "Unités = mm partout", "detail": "En-tête STL : `units: mm`. L’UI affiche « mm ». Toute coordonnée de scène ou de mesh est en mm." },
+    { "title": "Clamps obligatoires", "detail": "Paroi ≤ 35 % du min(W,L) ; fond ≤ H − 0,8 ; lèvre ≤ H − zFloor − 0,4 (`src/lib/geometry.ts`)." },
+    { "title": "Export bloqué si maillage non fermé", "detail": "`checkClosedMesh()` avant chaque export — ne jamais désactiver ce garde-fou (`src/App.tsx:480`)." },
+    { "title": "Profil de découpe anti-horaire", "detail": "Un profil horaire donne une section vide ⇒ coupe ratée. Contrat documenté dans `src/lib/geometry.ts`." },
+    { "title": "Clé : jeu borné 0,1–0,5 mm", "detail": "Défaut 0,25 mm — sanitize au chargement + slider borné dans l’UI." },
+    { "title": "Clé en retrait de `KEY_WALL_MARGIN` (0,8 mm)", "detail": "Position = paroi à cette hauteur − keyWidth/2 − 0,8 : un offset fixe perce la paroi." },
+    { "title": "Tolérance plateau 0,01 mm", "detail": "Au-delà, l’export déclenche un avertissement ; la découpe hors plateau demande confirmation." },
+    { "title": "Triangles dégénérés bloqués", "detail": "Coordonnées non finies ou aire < 1e-8 ⇒ avertissement avant export." },
+    { "title": "`APP_VERSION` est la source unique", "detail": "`src/lib/types.ts` ; le nom du fichier de notes de version en dérive (`RELEASE_NOTES_v<x>.md`)." },
+    { "title": "SHA-256 NuGet WebView2 épinglé", "detail": "Le `.bat` vérifie `$expectedNupkgSha256` ; `toAssemblyVersion()` obligatoire sinon `csc.exe` échoue (CS0647)." }
+  ],
+  "flows": [
+    "Démarrage : `index.html` → `src/main.tsx` (`createRoot(#root)`) → `src/App.tsx` (`export default function App()`).",
+    "Build portable : `scripts/build-portable.mjs` (bundle IIFE + `__OFFLINE_BUILD__`) → `public/Bac3D_Studio_Offline.html` ; EXE : `scripts/prepare-release.mjs` → `src/lib/windowsPackager.ts` → `.bat` + `LISEZMOI.txt`.",
+    "Flux données : `setConfig` → `triangles` (useMemo `generateBinTriangles`) → `stats` (useMemo `computeMeshStats`) → `viewportTriangles` (useDeferredValue) → `BinViewport3D` (`buildBinMeshPair`) ; export : `confirmExport` → `exportSTLBlob` / `export3MFBlob` → `triggerDownload`.",
+    "Découpe : `scheduleSplitRun` → `runPendingSplit` → `splitClosedMesh` (manifold-3d) → `layoutSplitParts` → `exportSplit3MFBlob` / `exportSplitStlZip`."
+  ],
+  "notes": [
+    "`public/Bac3D_Studio_Offline.html` est **généré** (4274 lignes) : ne jamais l’éditer à la main, il doit rester synchronisé avec `dist/` (`AGENTS.md:27`).",
+    "Pas de runner de tests : la validation est `tsc --noEmit` (`npm run lint`) + vérifications manuelles de géométrie.",
+    "Cette carte est régénérée par `node scripts/generate-codemap.cjs`."
+  ]
+}

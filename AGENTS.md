@@ -1,0 +1,58 @@
+# AGENTS.md - Bac3D Studio
+
+Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et bacs de rangement 3D multi-fabricants (v1.5.2).
+
+## Read this first: `codemap.md`
+
+`codemap.md` est l'index de navigation du code : ancres `fichier:ligne` (tâche → où modifier), structure des fichiers volumineux, contrat DOM, invariants métier, recettes de recherche. **Le lire avant d'explorer le dépôt.**
+
+- Régénérer : `node scripts/generate-codemap.cjs` (après toute modif structurelle ; les ancres sont re-localisées à chaque run, la carte ne peut pas dériver).
+- Surcharges curées : `codemap.config.json` (rôles, table d'ancrage, invariants).
+
+## Commandes
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Vite dev, port 3000 |
+| `npm run lint` | `tsc --noEmit` (attendu 0 erreur) |
+| `npm run build:portable` | Bundle offline IIFE → `public/Bac3D_Studio_Offline.html` |
+| `npm run build` | Portable + `vite build` → `dist/` |
+| `npm run preview` | Aperçu de `dist/` |
+| `npm run clean` | Supprime `dist/` |
+
+## Vérifications
+
+Pas de tests ni de runner (ni vitest/jest/playwright). Vérifier avec `lint` + `build`.
+Après un changement dans `geometry.ts` : sanity-check manuel (compilation `tsc --ignoreConfig` vers un dossier temp, puis volumes/capacités sur les presets — méthode de l'audit récent).
+Après un changement dans `manifoldSplit.ts` : vérifier en plus que la découpe fonctionne sur **les deux axes** (X *et* Y) et que les deux pièces sont `NoError` chez Manifold — un profil de `CrossSection` horaire rend la section vide et fait échouer toute la coupe.
+
+## Pièges vérifiés
+
+1. `release/` = artefacts production (EXE, html, icône, `config/settings.json`) — ne pas écraser à la main.
+2. Sur PowerShell de cet environnement, `npm`, `npx`, `head`, `tail`, `ls -la` cassés : utiliser `node <chemin>` directement.
+3. Ne pas désactiver le contrôle `checkClosedMesh` dans `App.confirmExport` sans vérifier manuellement la géométrie.
+4. `public/` et `dist/` produisent des bundles identiques (audit récent) — sinon resynchroniser par un `build`.
+5. Le profil de clé doit rester **anti-horaire** : `CrossSection` rejette un contour horaire (aire nulle → prisme vide → union vide).
+6. Les clés sont positionnées sur la paroi extérieure à leur hauteur moins la demi-largeur de clé moins `KEY_WALL_MARGIN` : ne pas revenir à un décalage fixe, la clé déborderait du bac et ouvrirait la paroi au joint.
+7. Le nom du fichier de notes de version est déduit de `APP_VERSION` (`RELEASE_NOTES_v<APP_VERSION>.md`) : en cas de bump, créer le fichier correspondant.
+8. Le `.bat` de compilation télécharge le pont WebView2 depuis NuGet : la **compilation** exige un accès internet, l'EXE produit reste hors-ligne.
+9. `windowsPackager.toAssemblyVersion()` normalise `APP_VERSION` en version d'assemblage .NET (`1.5` → `1.5.0.0`, `1.5.1` → `1.5.1.0`) : sans cela, un bump à trois composantes fait échouer `csc.exe` (CS0647).
+10. Pour compiler l'EXE sans rester bloqué sur le `pause` du `.bat`, exécuter directement le payload PowerShell :
+
+```powershell
+$env:BAT_FILE = "<release>\Creer_Bac3D_Portable.bat"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=[IO.File]::ReadAllText($env:BAT_FILE,[Text.Encoding]::UTF8); $m='#__'+'PS_START__'; $p=Join-Path $env:TEMP 'Bac3D_Compile.ps1'; [IO.File]::WriteAllText($p,$c.Substring($c.LastIndexOf($m)),[Text.Encoding]::UTF8); & $p"
+```
+
+11. Le SHA-256 du paquet NuGet WebView2 est **épinglé** dans `src/lib/windowsPackager.ts` (`$expectedNupkgSha256`) : toute changement de version de `Microsoft.Web.WebView2` exige de recalculer l'empreinte (télécharger le `.nupkg` et hasher le fichier), sinon le `.bat` rejette le paquet et bascule sur le mode Edge/Chrome.
+
+## Concepts 1 ligne chacun
+
+- **Géométrie** : `BacParams` → `resolveBinGeometry` → `generateBinTriangles` (formes rect/square/round, `dimensionMode` Ext/Int, parois, chanfrein, congé, dépouille, rebord, cloisons, bec verseur, empilable).
+- **Exports** : `exporters.ts` — STL binaire, ZIP 3MF, découpe STL/3MF, `layoutSplitParts` (mise en page des deux pièces le long du plan de coupe).
+- **Découpe** : `manifoldSplit.ts` — pièces-clés trapèdes (jeu 0,1–0,5 mm, paramètre `keyClearance`).
+- **Offline** : `build-portable.mjs` (bundle IIFE) + `windowsPackager.ts` (templates C#/PS générant EXE).
+
+## Version
+
+`v1.5.2` — `APP_VERSION` dans `src/lib/types.ts` (source unique : `package.json`, `build-portable.mjs` et `prepare-release.mjs` s'y réfèrent). Changelog : `CHANGELOG.md`.

@@ -1,0 +1,110 @@
+# Changelog — Bac3D Studio
+
+Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
+
+## [1.5.2] — 2026-11-25
+
+### Performance
+- **Curseurs et champs numériques** : la valeur n'est plus appliquée à chaque événement de souris. Les commits sont coalescés (90 ms pour les curseurs, 250 ms pour la saisie clavier) et appliqués immédiatement au relâchement ; le curseur et la valeur affichée suivent la souris sans latence.
+- **Maillage 3D** : l'extraction des arêtes a été réécrite (résultat bit-à-bit identique à `three.js`, vérifié sur 4 préréglages et 300 maillages aléatoires). La reconstruction passe de 6,1 à 2,1 ms sur le bac par défaut et de 10,3 à 3,5 ms sur le godet rond, soit **2,8× à 2,9× plus rapide**.
+- **Aperçu de découpe** : il ne clignote plus (l'aperçu précédent reste affiché tant que le nouveau n'est pas prêt) et une seule coupe Manifold est exécutée à la fois : les calculs ne s'empilent plus.
+- **Couleur, X-ray et filaire** : les matériaux sont désormais mis à jour en place, sans reconstruction du maillage (13 à 21 ms économisés par clic).
+- **Rendu logiciel** : la boucle de synchronisation passe de 5 ms à une frame (`requestAnimationFrame`) et les cotes projetées ne sont écrites dans le DOM que lorsque leur valeur change.
+- **Exports** : la coupe n'est plus recalculée si l'aperçu correspond, la mise en page n'est plus calculée deux fois, et le contrôle avant export ne fait plus deux passes avec copie de chaque triangle.
+- **Géométrie 3D différée** : les maillages intermédiaires d'un glissement de curseur sont fusionnés avant reconstruction.
+
+### Sécurité
+- **Téléchargement du pont WebView2** : le paquet NuGet `Microsoft.Web.WebView2 1.0.4370.26` est vérifié par empreinte SHA-256 avant extraction. En cas d'écart, le paquet est rejeté et aucune DLL non vérifiée n'est compilée dans l'exécutable (repli automatique sur le mode Edge/Chrome).
+- **Script de compilation** : le script PowerShell temporaire porte un nom unique (GUID) au lieu d'un nom fixe et prévisible.
+- **HTML embarqué** : son intégrité est contrôlée par SHA-256 à chaque démarrage, et non plus par la seule taille et la date de modification.
+- **Réglages persistés** : les imprimantes personnalisées sont validées (fabricant textuel, volumes de 0 à 2000 mm, 100 entrées maximum). Un fichier de réglages falsifié ne peut plus briquer l'application au démarrage ni neutraliser les avertissements de dépassement de plateau.
+- **Recherche d'imprimante** : plus aucune résolution par la chaîne de prototypes (`__proto__`, `constructor`).
+- **Version applicative** : assainie avant interpolation dans les scripts C#/PowerShell/batch générés.
+- **Serveur de développement** : il n'écoute plus que sur `localhost` par défaut ; l'exposition au réseau passe par `npm run dev:lan`.
+- **Dépendances** : `resolved` et `integrity` (SHA-512) ajoutés aux 52 entrées du lockfile qui en étaient dépourvues.
+
+## [1.5.1] — 2026-11-25
+
+### Corrections
+- **Découpe sur l'axe X** : le profil de clé était orienté dans le mauvais sens, la section traversante devenait vide et la coupe échouait avec « Le plan de coupe doit traverser le bac ». Les deux axes (X et Y) produisent maintenant deux pièces/manifold.
+- **Clés d'assemblage** : leur position est recalée sur la paroi extérieure à leur hauteur (marge de 0,8 mm). Elles ne débordent plus hors du bac et ne percent plus la paroi au niveau du plan de joint.
+- **Export 3MF de la coupe** : les deux pièces sont disposées le long du plan de coupe (au lieu d'être doublées sur la plus grande dimension) puis recentrées sur la boîte englobante réelle. Une confirmation est demandée si l'empreinte dépasse le plateau.
+- **Centrage 3MF** : le centrage utilise la boîte englobante réelle, ce qui supprime le décalage de 12,6 mm sur les modèles à bec verseur.
+- **Position du plan de coupe** : recalée automatiquement quand les cotes changent, bornée sur l'enveloppe réelle du bac (y compris en mode cotes intérieures) et revalidée au chargement des réglages.
+- **Aperçu de découpe** : les arêtes du bac entier ne sont plus superposées aux pièces coupées lors d'un changement de couleur, de transparence ou de filaire.
+- **Option « empilable »** : la dépouille et le rebord saisis sont mémorisés puis restaurés à la désactivation.
+- **Réglages** : un identifiant d'imprimante inconnu (modèle retiré) retombe sur l'imprimante par défaut au lieu de laisser le sélecteur vide.
+
+### Documentation & outillage
+- Titre et métadonnées de `index.html` alignés sur la version courante.
+- `prepare-release.mjs` déduit le fichier de notes de version de `APP_VERSION` au lieu d'un nom figé.
+- **Compilation Windows** : la version d'assemblage .NET est normalisée (`1.5.1` → `1.5.1.0`). Un numéro de version à trois composantes produisait `1.5.1.0.0`, refusé par `csc.exe` (CS0647) : l'exécutable ne compilait plus.
+
+## [1.5] — 2026-11-24
+
+### Nouveautés
+- **Catalogue multi-fabricants** : Prusa, Bambu Lab, Creality, Anycubic, Elegoo, QIDI et Sovol ; dimensions du plateau liées au modèle sélectionné.
+- **Imprimantes personnalisées** : fabricant, modèle et volume XYZ persistés avec les réglages.
+- **Contrôle avant export** : dépassements XYZ et vérification du maillage Manifold, avec choix de poursuivre ou d'annuler.
+- **Découpe verticale** : aperçu 3D dynamique, pièces assemblées ou séparées, clés trapézoïdales, axe et position réglables, jeu de 0,1 à 0,5 mm ; export 3MF et ZIP des STL.
+- **Chargement différé** du viewport 3D ; ressources Manifold intégrées au pack local.
+
+### Compatibilité
+- Les identifiants historiques `mk4` et `xl` sont conservés pour restaurer les réglages précédents.
+- Le bundle web d'entrée est séparé du viewport 3D pour rester sous 500 kB (hors chunk chargé à la demande).
+
+## [1.4] — 2026-11-24
+
+### Améliorations & Corrections
+- **Calcul de capacité** : intégration adaptative des sections pour une estimation plus précise tenant compte de la dépouille, du congé, du bec verseur et des cloisons.
+- **Sécurité WebView2** : navigation limitée au document HTML local embarqué et validation de la source des messages reçus par l’hôte.
+- **Build portable reproductible** : version WebView2 épinglée à `1.0.4370.26` et remplacement de l’exécutable uniquement après compilation réussie.
+- **Validation des exports** : STL et 3MF avec cloisons et congé chargés dans PrusaSlicer 2.9.7 et signalés *manifold*.
+- **Exécutable** : nouvelle version portable `Bac3D_Studio_v1.4.exe`.
+
+## [1.3] — 2026-11-24
+
+### Nouveautés
+- **Calculateur de capacité intérieure (mL)** : estimation du volume utile par intégration adaptative, tenant compte de la dépouille, du congé intérieur, du bec verseur et des cloisons, avec curseur de niveau de coulée (`10–100 %`, raccourcis `50 / 75 / 85 / 100 %`).
+- **Congé intérieur au fond (`0–10 mm`)** : arc tangent G1 pour faciliter le démoulage résine et le nettoyage.
+- **Options géométriques métier** : mode **cotes intérieures / extérieures** (`Int. / Ext.`), **bec verseur** lisse (mode Rond), **pied empilable à 45° sans supports**, et **hauteur des cloisons réglable** (`25–100 %`).
+- **Vues caméra rapides** (`Iso`, `Dessus`, `Face`, `Côté`) avec transitions fluides dans la scène 3D.
+- **Persistance automatique** des réglages dans `config/settings.json` à côté de l'exécutable portable (et `localStorage` en version web).
+- **Exécutable versionné** `Bac3D_Studio_v1.3.exe` avec icône multi-résolution (`16–256 px`) embarquée.
+- **Fenêtre Changelog intégrée** accessible d'un clic sur le badge `v1.3` dans l'en-tête.
+
+### Améliorations & Corrections
+- **Correction du texte flou sous Windows** : activation de **Per-Monitor DPI v2** (manifeste Win32 + API Win32 + `AutoScaleMode.Dpi`), rendu natif **ClearType**, mise à jour dynamique du `devicePixelRatio` WebGL en multi-écran et arrondi au pixel entier des cotes 3D projetées.
+- **Mode Empilable corrigé** : rampe exacte à **45,0°** sans supports et épaisseur de paroi préservée sans étranglement au coin du fond intérieur.
+- **Bec verseur corrigé** : centrage exact de la boîte englobante à l'export `.3MF` (plus de débordement plateau sur Prusa XL) et lignes de cote 3D asymétriques alignées.
+- **Capacité en mL corrigée** avec cloisons + congé intérieur (suppression des cloisons fantômes hors section).
+- **Fiabilité de la persistance** : sauvegarde immédiate à la fermeture (`beforeunload` / `pagehide`), restauration du préréglage actif, isolation de `config/settings.json` face au cache `localStorage`, et extraction HTML à horodatage exact.
+- **Ergonomie** : validation au clavier par `Entrée` sur les champs numériques du `.EXE`, indication visuelle ambre lorsque `Bec verseur` ou `Empilable` ne peut pas s'appliquer aux dimensions choisies, et suppression de la section « Mes configurations » pour alléger l'interface.
+
+---
+
+## [1.2] — 2026-11-23
+
+### Changements
+- Suppression du sélecteur de type de filament (PP / PETG / ASA / TPU) ainsi que de l'estimation de poids et de coût (gérés directement dans PrusaSlicer).
+- Simplification de la barre d'informations inférieure et du guide rapide d'export résine.
+
+---
+
+## [1.1] — 2026-11-23
+
+### Améliorations & Corrections
+- **Maillage 3D** : correction de la topologie pour `cornerRadius = 0` ou très faible, découpe exacte des cloisons sur les coins arrondis et cohérence du rebord supérieur.
+- **Performances WebGL / React** : séparation des recalculs de géométrie et des mises à jour de matériau en place, ombres adaptées aux plateaux Prusa MK4 et XL+, et libération complète des buffers GPU.
+- **Saisie & fenêtre native** : saisie numérique fluide au clavier sans blocage de frappe, amortissement `OrbitControls` dans la version `.EXE`, et ouverture maximisée au lancement.
+
+---
+
+## [1.0] — 2026-11-22
+
+### Première version
+- Générateur paramétrique 3D de bacs et moules pour résine époxy (formes Rectangulaire, Carré, Rond).
+- Angle de dépouille, rebord supérieur, chanfrein inférieur de 1re couche et compartiments internes.
+- Visualisation 3D interactive (transparence, filaire, cotation 3D, aperçu couleurs, plateaux Prusa MK4 / XL+).
+- Exports `.3MF` (centré plateau PrusaSlicer) et `.STL` binaire 100 % étanches (*manifold*).
+- Packaging portable Windows WebView2 100 % hors-ligne (`.EXE` autonome).

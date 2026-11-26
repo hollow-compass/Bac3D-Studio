@@ -1,0 +1,35 @@
+{
+  "name": "bac3d-studio",
+  "private": true,
+  "version": "1.5.2",
+  "description": "Générateur paramétrique STL / 3MF pour résine époxy et imprimantes FDM multi-fabricants",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000",
+    "dev:lan": "vite --port=3000 --host=0.0.0.0",
+    "build:portable": "node scripts/build-portable.mjs",
+    "build": "node scripts/build-portable.mjs && vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit",
+    "codemap": "node scripts/generate-codemap.cjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0",
+    "manifold-3d": "^3.5.5",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  }
+}
