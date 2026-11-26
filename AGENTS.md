@@ -15,6 +15,7 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 - `git` = MinGit portable (`%LOCALAPPDATA%\Programs\MinGit\cmd`) : absent du PATH des shells déjà ouverts, présent dans les nouveaux.
 - Jamais versionnés (`.gitignore`) : `node_modules/`, `dist/`, `release/`, `build/`, `coverage/`, `*.tsbuildinfo`, `codemap.md`.
 - `codemap.md` est **généré** : après une modif structurelle, `node scripts/generate-codemap.cjs --check` (exit 1 = carte périmée), régénérer — mais ne pas commiter la carte.
+- Hook `pre-commit` (`.githooks/`) : bloque le commit si `codemap.md` est périmé. Régénérer plutôt que contourner avec `--no-verify`.
 
 ## Commandes
 
