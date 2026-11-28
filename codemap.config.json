@@ -20,7 +20,7 @@
     "src/components/NumericInput.tsx": "Champ numérique réutilisable.",
     "src/components/ParamSlider.tsx": "Slider réutilisable.",
     "src/components/ChangelogModal.tsx": "Modal des notes de version.",
-    "src/components/StatsBar.tsx": "Barre de statistiques (poids, volume, compatibilité plateau).",
+    "src/components/StatsBar.tsx": "Barre de statistiques (dimensions, capacité résine, volume, compatibilité plateau).",
     "src/index.css": "Thème Tailwind 4 + variables CSS.",
     "scripts/build-portable.mjs": "Build du bundle HTML hors-ligne (IIFE) dans `public/`.",
     "scripts/prepare-release.mjs": "Prépare la release : compile le packager, émet `.bat` + `LISEZMOI.txt`.",
@@ -66,11 +66,11 @@
       "generateBinTriangles": "Produit les triangles du bac + du couvercle (faces, nervures, bec verseur).",
       "computeInternalCapacityMl": "Capacité utile en mL à partir du maillage interne.",
       "computeMeshVolumeCm3": "Volume du maillage en cm³.",
-      "computeMeshStats": "Poids, volume, compatibilité plateau (tolérance 0,01 mm)."
+      "computeMeshStats": "Dimensions hors-tout, volume, capacité résine et compatibilité plateau (tolérance 0,01 mm)."
     },
     "src/lib/types.ts": {
       "PARAM_LIMITS": "Bornes min/max de tous les paramètres (source de vérité du clamp).",
-      "PRINTERS": "Imprimantes supportées (plateau XYZ, filament).",
+      "PRINTERS": "Imprimantes supportées (plateau XYZ).",
       "PRESETS": "Préréglages par profil d’impression.",
       "FILAMENT_COLORS": "Palette filament.",
       "INITIAL_CONFIG": "Configuration par défaut.",
@@ -125,10 +125,10 @@
   "invariants": [
     { "title": "Unités = mm partout", "detail": "En-tête STL : `units: mm`. L’UI affiche « mm ». Toute coordonnée de scène ou de mesh est en mm." },
     { "title": "Clamps obligatoires", "detail": "Paroi ≤ 35 % du min(W,L) ; fond ≤ H − 0,8 ; lèvre ≤ H − zFloor − 0,4 (`src/lib/geometry.ts`)." },
-    { "title": "Export bloqué si maillage non fermé", "detail": "`checkClosedMesh()` avant chaque export — ne jamais désactiver ce garde-fou (`src/App.tsx:480`)." },
+    { "title": "Export bloqué si maillage non fermé", "detail": "`checkClosedMesh()` avant chaque export (handler `confirmExport` de `src/App.tsx`) — ne jamais désactiver ce garde-fou." },
     { "title": "Profil de découpe anti-horaire", "detail": "Un profil horaire donne une section vide ⇒ coupe ratée. Contrat documenté dans `src/lib/geometry.ts`." },
     { "title": "Clé : jeu borné 0,1–0,5 mm", "detail": "Défaut 0,25 mm — sanitize au chargement + slider borné dans l’UI." },
-    { "title": "Clé en retrait de `KEY_WALL_MARGIN` (0,8 mm)", "detail": "Position = paroi à cette hauteur − keyWidth/2 − 0,8 : un offset fixe perce la paroi." },
+    { "title": "Clé en retrait sur la paroi locale", "detail": "Position = paroi extérieure *locale au plan de coupe* − (largeur de clé + jeu)/2 − `KEY_WALL_MARGIN` (0,8 mm) ; clés omises si l'ancrage est < `MIN_KEY_EMBED` (0,4 mm), clé mâle recouvrant sa pièce de `KEY_ROOT_OVERLAP` (0,2 mm) — sinon clé flottante (`src/lib/manifoldSplit.ts`)." },
     { "title": "Tolérance plateau 0,01 mm", "detail": "Au-delà, l’export déclenche un avertissement ; la découpe hors plateau demande confirmation." },
     { "title": "Triangles dégénérés bloqués", "detail": "Coordonnées non finies ou aire < 1e-8 ⇒ avertissement avant export." },
     { "title": "`APP_VERSION` est la source unique", "detail": "`src/lib/types.ts` ; le nom du fichier de notes de version en dérive (`RELEASE_NOTES_v<x>.md`)." },
@@ -141,7 +141,7 @@
     "Découpe : `scheduleSplitRun` → `runPendingSplit` → `splitClosedMesh` (manifold-3d) → `layoutSplitParts` → `exportSplit3MFBlob` / `exportSplitStlZip`."
   ],
   "notes": [
-    "`public/Bac3D_Studio_Offline.html` est **généré** (4274 lignes) : ne jamais l’éditer à la main, il doit rester synchronisé avec `dist/` (`AGENTS.md`, piège 4).",
+    "`public/Bac3D_Studio_Offline.html` est **généré** : ne jamais l’éditer à la main, il doit rester identique à `dist/Bac3D_Studio_Offline.html` (`AGENTS.md`, piège 4).",
     "Pas de runner de tests : la validation est `tsc --noEmit` (`npm run lint`) + vérifications manuelles de géométrie.",
     "Cette carte est régénérée par `node scripts/generate-codemap.cjs`."
   ]

@@ -1,6 +1,6 @@
 # AGENTS.md - Bac3D Studio
 
-Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et bacs de rangement 3D multi-fabricants (v1.5.2).
+Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et bacs de rangement 3D multi-fabricants (v1.5.3).
 
 ## Read this first: `codemap.md`
 
@@ -34,16 +34,16 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 
 Pas de tests ni de runner (ni vitest/jest/playwright). Vérifier avec `lint` + `build`.
 Après un changement dans `geometry.ts` : sanity-check manuel (compilation `tsc --ignoreConfig` vers un dossier temp, puis volumes/capacités sur les presets — méthode de l'audit récent).
-Après un changement dans `manifoldSplit.ts` : vérifier en plus que la découpe fonctionne sur **les deux axes** (X *et* Y) et que les deux pièces sont `NoError` chez Manifold — un profil de `CrossSection` horaire rend la section vide et fait échouer toute la coupe.
+Après un changement dans `manifoldSplit.ts` : vérifier en plus que la découpe fonctionne sur **les deux axes** (X *et* Y) et que les deux pièces sont `NoError` chez Manifold — un profil de `CrossSection` horaire rend la section vide et fait échouer toute la coupe. Contrôler aussi qu'aucune clé ne dépasse de la paroi, qu'aucune pièce ne contient de composant flottant (`decompose()` = 1 hors cloisons) et que l'intersection des deux pièces est vide (chaque clé entre dans son logement).
 
 ## Pièges vérifiés
 
 1. `release/` = artefacts production (EXE, html, icône, `config/settings.json`) — ne pas écraser à la main.
 2. Sur PowerShell de cet environnement, `npm`, `npx`, `head`, `tail`, `ls -la` cassés : utiliser `node <chemin>` directement.
 3. Ne pas désactiver le contrôle `checkClosedMesh` dans `App.confirmExport` sans vérifier manuellement la géométrie.
-4. `public/` et `dist/` produisent des bundles identiques (audit récent) — sinon resynchroniser par un `build`.
+4. `public/` et `dist/` produisent des bundles identiques (audit récent) — sinon resynchroniser par un `build`. `public/Bac3D_Studio_Offline.html` **est versionné** (contrairement à `dist/`) : après un build, commiter sa mise à jour.
 5. Le profil de clé doit rester **anti-horaire** : `CrossSection` rejette un contour horaire (aire nulle → prisme vide → union vide).
-6. Les clés sont positionnées sur la paroi extérieure à leur hauteur moins la demi-largeur de clé moins `KEY_WALL_MARGIN` : ne pas revenir à un décalage fixe, la clé déborderait du bac et ouvrirait la paroi au joint.
+6. Les clés sont positionnées sur la paroi extérieure **locale au plan de coupe** (`localWallExtent` dans `manifoldSplit.ts`) moins la demi-largeur de clé (jeu compris) moins `KEY_WALL_MARGIN` : la demi-empreinte globale `span / 2` ne vaut que pour une paroi plane, sinon la clé traverse ou quitte la paroi d'un bac rond ou d'un coin arrondi. Les clés sont omises quand l'ancrage est < `MIN_KEY_EMBED` (0,4 mm) et la clé mâle recouvre sa propre pièce de `KEY_ROOT_OVERLAP` (0,2 mm) : sans ces garde-fous, Manifold exporte des clés flottantes (`NoError` mais composants disjoints).
 7. Le nom du fichier de notes de version est déduit de `APP_VERSION` (`RELEASE_NOTES_v<APP_VERSION>.md`) : en cas de bump, créer le fichier correspondant.
 8. Le `.bat` de compilation télécharge le pont WebView2 depuis NuGet : la **compilation** exige un accès internet, l'EXE produit reste hors-ligne.
 9. `windowsPackager.toAssemblyVersion()` normalise `APP_VERSION` en version d'assemblage .NET (`1.5` → `1.5.0.0`, `1.5.1` → `1.5.1.0`) : sans cela, un bump à trois composantes fait échouer `csc.exe` (CS0647).
@@ -65,4 +65,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=[IO.File]::ReadAllTex
 
 ## Version
 
-`v1.5.2` — `APP_VERSION` dans `src/lib/types.ts` (source unique : `package.json`, `build-portable.mjs` et `prepare-release.mjs` s'y réfèrent). Changelog : `CHANGELOG.md`.
+`v1.5.3` — `APP_VERSION` dans `src/lib/types.ts` (source unique : `package.json`, `build-portable.mjs` et `prepare-release.mjs` s'y réfèrent). Changelog : `CHANGELOG.md`.

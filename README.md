@@ -1,4 +1,4 @@
-# Bac3D Studio v1.5.2
+# Bac3D Studio v1.5.3
 
 Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée résine époxy et les bacs de rangement imprimés en 3D, livré en application web et en **exécutable Windows portable 100 % hors-ligne** (WebView2 natif High-DPI).
 
@@ -12,11 +12,11 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 - **Contrôle avant export** : compatibilité XYZ et validation Manifold du maillage ; confirmation explicite en cas d'alerte.
 - **Découpe** : deux pièces à clés trapézoïdales, axes X/Y, position et jeu ajustables ; exports 3MF et ZIP de STL par pièce.
 - **Exports** : `.3MF` centré sur le plateau sélectionné et `.STL` binaire.
-- **Portable Windows** : exécutable autonome [Bac3D_Studio_v1.5.2.exe](./release/Bac3D_Studio_v1.5.2.exe) avec rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans le dossier `release/config/`.
+- **Portable Windows** : exécutable autonome [Bac3D_Studio_v1.5.3.exe](./release/Bac3D_Studio_v1.5.3.exe) avec rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans le dossier `release/config/`.
 
 ## Utilisation rapide (Windows)
 
-Lancez [`release/Bac3D_Studio_v1.5.2.exe`](./release/Bac3D_Studio_v1.5.2.exe) — aucune installation ni connexion internet requise.
+Lancez [`release/Bac3D_Studio_v1.5.3.exe`](./release/Bac3D_Studio_v1.5.3.exe) — aucune installation ni connexion internet requise.
 
 ## Développement & build
 
@@ -34,7 +34,7 @@ npm run codemap          # Régénère codemap.md
 
 ## Documentation
 
-- [CHANGELOG.md](./CHANGELOG.md) — historique complet des versions (`v1.0` → `v1.5.2`).
-- [RELEASE_NOTES_v1.5.2.md](./RELEASE_NOTES_v1.5.2.md) — notes de version de la `v1.5.2` (performance et sécurité).
+- [CHANGELOG.md](./CHANGELOG.md) — historique complet des versions (`v1.0` → `v1.5.3`).
+- [RELEASE_NOTES_v1.5.3.md](./RELEASE_NOTES_v1.5.3.md) — notes de version de la `v1.5.3` (correctifs de découpe).
 - [codemap.md](./codemap.md) — index de navigation du code (ancres `fichier:ligne`, structure des gros fichiers, contrat DOM, invariants métier). Généré par `node scripts/generate-codemap.cjs`.
 - [AGENTS.md](./AGENTS.md) — consignes de développement (commandes, pièges vérifiés, vérification).

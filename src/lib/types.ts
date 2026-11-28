@@ -87,12 +87,24 @@ export interface ChangelogEntry {
   sections: readonly ChangelogSection[];
 }
 
-export const APP_VERSION = '1.5.2';
+export const APP_VERSION = '1.5.3';
 export const CONFIG_LS_SETTINGS_KEY = 'bac3d_studio_settings_v1';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.5.2', date: '2026-11-25', tag: 'Actuelle', sections: [
+    version: '1.5.3', date: '2026-11-28', tag: 'Actuelle', sections: [
+      {
+        title: 'Correctifs',
+        items: [
+          'Découpe : les clés d’assemblage suivent la paroi extérieure réelle au plan de coupe. Sur un bac rond décentré ou près d’un coin arrondi, elles ne traversent plus la paroi (jusqu’à 14 mm de débordement corrigé).',
+          'Découpe : plus de clé flottante dans l’export. Les clés sont omises quand la paroi est trop fine pour les ancrer (ancrage minimal 0,4 mm) et la clé mâle recouvre sa pièce de 0,2 mm pour une union fiable.',
+          'Découpe : les deux pièces s’emboîtent sans collision, chaque clé entrant dans son logement avec son jeu.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '1.5.2', date: '2026-11-25', sections: [
       {
         title: 'Performance',
         items: [

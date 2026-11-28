@@ -2,6 +2,19 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.5.3] — 2026-11-28
+
+### Corrections
+- **Découpe — position des clés** : la clé est calée sur la paroi extérieure **locale au plan de coupe** (mesurée aux deux extrémités de son empreinte) et non plus sur la demi-empreinte globale. Sur un bac rond découpé hors du diamètre ou près d'un coin arrondi, les clés traversaient la paroi et débordaient du bac (jusqu'à 14 mm sur un godet Ø90 coupé à 40 mm du centre).
+- **Découpe — clés flottantes** : les clés sont omises quand la paroi ne permet pas un ancrage d'au moins `MIN_KEY_EMBED` (0,4 mm) — paroi fine (0,8 à 1,2 mm) ou bord de forme ronde/coin très arrondi — au lieu d'être exportées en composants détachés (`NoError` mais `decompose()` > 1).
+- **Découpe — union fiable** : la clé mâle recouvre sa propre pièce de `KEY_ROOT_OVERLAP` (0,2 mm) au lieu d'un simple contact de face au plan de coupe ; le logement femelle gagne 0,2 mm de profondeur (jeu axial).
+- **Vérifications** : 23 configurations contrôlées (deux axes, presets, parois 0,8–2,2 mm, rond à 0/±20/±40 mm, coins r40, bec verseur, cloisons 3×3, empilable) — aucune clé hors paroi, aucun composant flottant, `intersection(piece1, piece2) = 0`.
+
+### Documentation & outillage
+- **Recettes du codemap** : extensions et dossiers déduits du projet (fini `src\*.js` et le dossier `electron` inexistant) ; correction dans le moteur partagé `I:\IA Apps\.codemap\codemap-engine.cjs`, copie du projet identique au bit près.
+- **`tsconfig.json`** : `strict` activé (le code était déjà strict-clean) ; `public/Bac3D_Studio_Offline.html` documenté comme versionné.
+- **Documentation** : rôles `codemap.config.json` corrigés (plus de « poids » ni de champ « filament »), invariant de positionnement des clés réécrit, procédure de vérification de `manifoldSplit.ts` complétée dans `AGENTS.md`.
+
 ## [1.5.2] — 2026-11-25
 
 ### Performance

@@ -884,6 +884,20 @@ if (CONFIG.notes && CONFIG.notes.length) {
 
 /* --- §10 recettes ---------------------------------------------------------- */
 
+// Les recettes suivent ce que le projet contient réellement : extensions des fichiers de
+// code inventoriés et dossiers présents (`electron` n'existe pas dans tous les projets).
+const recipeDirs = ['src', 'scripts', 'electron'].filter((d) => exists(path.join(ROOT, d)));
+const recipeBase = recipeDirs.includes('src') ? 'src' : '.';
+const recipeExts = [...new Set(codeFiles.map((f) => path.extname(f.rel)).filter(Boolean))].sort();
+const recipeCodeExts = recipeExts.length ? recipeExts : ['.js'];
+const psExts = recipeCodeExts.map((e) => `*${e}`).join(',');
+const grepExts = recipeCodeExts.map((e) => `--include="*${e}"`).join(' ');
+const findExts = [...new Set([...recipeCodeExts, ...EXTS.markup, ...EXTS.style])].map((e) => `-name "*${e}"`).join(' -o ');
+const findDirs = recipeDirs.length ? recipeDirs.join(' ') : '.';
+const psFilter = recipeBase === '.' ? " | Where-Object { $_.FullName -notmatch 'node_modules|dist|build' }" : '';
+const psGrep = (pattern) =>
+  `Get-ChildItem -Path ${recipeBase} -Recurse -File -Include ${psExts}${psFilter} | Select-String -Pattern "${pattern}"`;
+
 w('## 10. Recettes de recherche');
 w();
 w('```powershell');
@@ -891,13 +905,13 @@ w('# Top 10 des fichiers les plus longs');
 w('Get-ChildItem -Recurse -File -Include *.js,*.ts,*.jsx,*.tsx,*.html,*.css | Where-Object { $_.FullName -notmatch "node_modules|\\\\dist\\\\|\\\\build\\\\" } | ForEach-Object { [pscustomobject]@{ File = $_.FullName.Replace((Get-Location).Path + "\\",""); Lines = (Get-Content $_.FullName | Measure-Object -Line).Lines } } | Sort-Object Lines -Descending | Select-Object -First 10 | Format-Table -AutoSize');
 w();
 w('# Toutes les fonctions exportées');
-w('Select-String -Path src\\*.js -Pattern "^export (function|const|class)"');
+w(psGrep('^export (function|const|class)'));
 w();
 w('# TODO / FIXME');
-w('Select-String -Path src\\*.js -Pattern "TODO|FIXME|XXX"');
+w(psGrep('TODO|FIXME|XXX'));
 w();
 w('# console.log résiduels');
-w('Select-String -Path src\\*.js -Pattern "console\\.(log|debug)"');
+w(psGrep('console\\.(log|debug)'));
 w();
 w('# Après toute modif structurelle : régénérer la carte');
 w('node scripts/generate-codemap.cjs');
@@ -907,16 +921,16 @@ w('Équivalents POSIX (Linux / macOS / conteneurs) :');
 w();
 w('```bash');
 w('# Top 10 des fichiers les plus longs');
-w('find src scripts electron -type f \\( -name "*.js" -o -name "*.ts" -o -name "*.tsx" -o -name "*.html" -o -name "*.css" \\) -not -path "*/node_modules/*" -exec wc -l {} + | sort -rn | head -11');
+w(`find ${findDirs} -type f \\( ${findExts} \\) -not -path "*/node_modules/*" -exec wc -l {} + | sort -rn | head -11`);
 w();
 w('# Symboles exportés');
-w('grep -rnE "^export (function|const|class)" src --include="*.ts" --include="*.tsx" --include="*.js"');
+w(`grep -rnE "^export (function|const|class)" ${findDirs} ${grepExts}`);
 w();
 w('# TODO / FIXME');
-w('grep -rnE "TODO|FIXME|XXX" src');
+w(`grep -rnE "TODO|FIXME|XXX" ${findDirs} ${grepExts}`);
 w();
 w('# console.log résiduels');
-w('grep -rnE "console\\.(log|debug)" src');
+w(`grep -rnE "console\\.(log|debug)" ${findDirs} ${grepExts}`);
 w();
 w('# Après toute modif structurelle : régénérer la carte');
 w('node scripts/generate-codemap.cjs');
