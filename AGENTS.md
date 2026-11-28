@@ -21,12 +21,14 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 
 | Commande | Rôle |
 |---|---|
-| `npm run dev` | Vite dev, port 3000 |
+| `npm run dev` | Vite dev, port 3000 (localhost seulement) |
+| `npm run dev:lan` | Idem, mais exposé sur le réseau local |
 | `npm run lint` | `tsc --noEmit` (attendu 0 erreur) |
 | `npm run build:portable` | Bundle offline IIFE → `public/Bac3D_Studio_Offline.html` |
 | `npm run build` | Portable + `vite build` → `dist/` |
 | `npm run preview` | Aperçu de `dist/` |
-| `npm run clean` | Supprime `dist/` |
+| `npm run clean` | Supprime `dist/` (`scripts/clean.mjs`, multiplateforme) |
+| `npm run codemap` | Régénère `codemap.md` (alias de `node scripts/generate-codemap.cjs`) |
 
 ## Vérifications
 

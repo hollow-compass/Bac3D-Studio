@@ -141,7 +141,7 @@
     "Découpe : `scheduleSplitRun` → `runPendingSplit` → `splitClosedMesh` (manifold-3d) → `layoutSplitParts` → `exportSplit3MFBlob` / `exportSplitStlZip`."
   ],
   "notes": [
-    "`public/Bac3D_Studio_Offline.html` est **généré** (4274 lignes) : ne jamais l’éditer à la main, il doit rester synchronisé avec `dist/` (`AGENTS.md:27`).",
+    "`public/Bac3D_Studio_Offline.html` est **généré** (4274 lignes) : ne jamais l’éditer à la main, il doit rester synchronisé avec `dist/` (`AGENTS.md`, piège 4).",
     "Pas de runner de tests : la validation est `tsc --noEmit` (`npm run lint`) + vérifications manuelles de géométrie.",
     "Cette carte est régénérée par `node scripts/generate-codemap.cjs`."
   ]

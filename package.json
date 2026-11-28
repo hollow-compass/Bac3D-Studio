@@ -10,7 +10,7 @@
     "build:portable": "node scripts/build-portable.mjs",
     "build": "node scripts/build-portable.mjs && vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist",
+    "clean": "node scripts/clean.mjs",
     "lint": "tsc --noEmit",
     "codemap": "node scripts/generate-codemap.cjs"
   },

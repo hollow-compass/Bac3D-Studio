@@ -27,6 +27,9 @@ npm run dev:lan          # Idem, mais accessible depuis le réseau local
 npm run lint             # Vérification TypeScript (tsc --noEmit)
 npm run build:portable   # Génère public/Bac3D_Studio_Offline.html
 npm run build            # Bundle hors-ligne + build de production dist/
+npm run preview          # Aperçu du build de production
+npm run clean            # Supprime dist/
+npm run codemap          # Régénère codemap.md
 ```
 
 ## Documentation
