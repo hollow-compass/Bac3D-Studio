@@ -57,7 +57,7 @@
     "src/lib/sceneBuilders.ts": ["clearGroupResources", "detectSoftwareWebGL", "rebuildPrintBedGroup", "buildBinMeshPair", "rebuildDimensionsGroup"],
     "src/lib/settingsBridge.ts": ["serializeSettings", "parseSavedSettings", "loadInitialConfig", "initWebViewSettingsSync"],
     "src/lib/windowsPackager.ts": ["sanitizeAppVersion", "toAssemblyVersion", "buildDpiManifestXml", "buildWebView2HostCs", "generateWindowsPortableBat", "generateReadmeTxt"],
-    "src/App.tsx": ["confirmExport", "handleExport3MF", "handleExportSTL", "handleExportSplit", "handleDownloadExePack", "notify", "scheduleSplitRun"]
+    "src/App.tsx": ["confirmExport", "handleExport3MF", "handleExportSTL", "handleExportSplit", "notify", "scheduleSplitRun"]
   },
   "symbolRoles": {
     "src/lib/geometry.ts": {
@@ -117,7 +117,6 @@
       "handleExport3MF": "Export 3MF (pièce unique ou découpe).",
       "handleExportSTL": "Export STL.",
       "handleExportSplit": "Export de la découpe.",
-      "handleDownloadExePack": "Télécharge le pack portable Windows.",
       "notify": "Toast de feedback (FR).",
       "scheduleSplitRun": "Planifie la découpe (debounce)."
     }

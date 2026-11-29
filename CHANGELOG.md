@@ -2,6 +2,21 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.5.4] — 2026-11-29
+
+### Ajouts
+- **Version web installable (PWA)** : l'application s'installe depuis le navigateur, s'ouvre sans barre d'adresse et fonctionne **hors ligne** après la première visite (service worker, précache de 16 ressources, environ 964 Ko).
+- **Mise à jour proposée, jamais imposée** : un bandeau « Nouvelle version disponible » apparaît avec *Recharger* ou *ignorer*. Aucun rechargement ne se déclenche pendant une saisie ou un export.
+
+### Modifications
+- **Barre d'outils — bouton « Télécharger .EXE » retiré** : il ne téléchargeait pas l'application, mais un kit de compilation (hôte C# WebView2 et `Creer_Bac3D_Portable.bat`, nécessitant `csc.exe`). Il réapparaissait de surcroît dans l'application de bureau, qui charge la même page : il proposait de recompiler le programme en cours d'exécution.
+- **`windowsPackager.ts` conservé**, toujours exposé par `bac3dCore` : la génération d'un hôte portable reste possible hors interface.
+
+### Documentation & outillage
+- `index.html` : `theme-color` et `apple-touch-icon` ajoutés, pour l'installation sur iOS.
+- `vite.config.ts` : `vite-plugin-pwa` en mode `prompt` avec `injectRegister: false` ; l'enregistrement est fait à la main dans `src/pwa.ts`, ce qui permet de le désactiver sous WebView2 et dans le bundle autonome.
+- Bundle hors-ligne régénéré, sans le bouton.
+
 ## [1.5.3] — 2026-11-28
 
 ### Corrections

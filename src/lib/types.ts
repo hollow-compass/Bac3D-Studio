@@ -87,12 +87,29 @@ export interface ChangelogEntry {
   sections: readonly ChangelogSection[];
 }
 
-export const APP_VERSION = '1.5.3';
+export const APP_VERSION = '1.5.4';
 export const CONFIG_LS_SETTINGS_KEY = 'bac3d_studio_settings_v1';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.5.3', date: '2026-11-28', tag: 'Actuelle', sections: [
+    version: '1.5.4', date: '2026-11-29', tag: 'Actuelle', sections: [
+      {
+        title: 'Ajouts',
+        items: [
+          'Version web installable (PWA) : l’application peut être installée depuis le navigateur et fonctionne hors ligne après la première visite.',
+          'Mise à jour proposée et non imposée : un bandeau « Nouvelle version disponible » apparaît, avec Recharger ou ignorer. Aucun rechargement ne se déclenche en cours de travail.',
+        ],
+      },
+      {
+        title: 'Modifications',
+        items: [
+          'Barre d’outils : le bouton « Télécharger .EXE » est retiré. Il générait un kit de compilation nécessitant .NET, et il réapparaissait dans l’application de bureau elle-même, qui charge la même page.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '1.5.3', date: '2026-11-28', sections: [
       {
         title: 'Correctifs',
         items: [
