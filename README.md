@@ -1,4 +1,4 @@
-# Bac3D Studio v1.5.4
+# Bac3D Studio v1.5.5
 
 Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée résine époxy et les bacs de rangement imprimés en 3D, livré en application web et en **exécutable Windows portable 100 % hors-ligne** (WebView2 natif High-DPI).
 
@@ -35,7 +35,7 @@ npm run codemap          # Régénère codemap.md
 
 ## Documentation
 
-- [CHANGELOG.md](./CHANGELOG.md) — historique complet des versions (`v1.0` → `v1.5.4`).
-- [RELEASE_NOTES_v1.5.4.md](./RELEASE_NOTES_v1.5.4.md) — notes de version de la `v1.5.4` (version installable hors ligne).
+- [CHANGELOG.md](./CHANGELOG.md) — historique complet des versions (`v1.0` → `v1.5.5`).
+- [RELEASE_NOTES_v1.5.5.md](./RELEASE_NOTES_v1.5.5.md) — notes de version de la `v1.5.5` (mise à jour des dépendances).
 - [codemap.md](./codemap.md) — index de navigation du code (ancres `fichier:ligne`, structure des gros fichiers, contrat DOM, invariants métier). Généré par `node scripts/generate-codemap.cjs`.
 - [AGENTS.md](./AGENTS.md) — consignes de développement (commandes, pièges vérifiés, vérification).

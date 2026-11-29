@@ -2,6 +2,12 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.5.5] — 2026-11-29
+
+### Maintenance
+- **Dépendances** : `lucide-react` `0.546` → `1.84` (majeur ; les 12 icônes utilisées existent toujours), `vite` `8.3` → `8.4`, `@types/react` `19.3.0` → `19.3.3`, `@types/node` `22.14` → `22.20.7` (branche Node 22 conservée).
+- Bundle hors-ligne et build régénérés sur ces versions. Aucun changement de géométrie, d'export ni d'interface.
+
 ## [1.5.4] — 2026-11-29
 
 ### Ajouts

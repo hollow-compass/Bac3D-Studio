@@ -1,6 +1,6 @@
 # AGENTS.md - Bac3D Studio
 
-Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et bacs de rangement 3D multi-fabricants (v1.5.4).
+Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et bacs de rangement 3D multi-fabricants (v1.5.5).
 
 ## Read this first: `codemap.md`
 
@@ -65,4 +65,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=[IO.File]::ReadAllTex
 
 ## Version
 
-`v1.5.4` — `APP_VERSION` dans `src/lib/types.ts` (source unique : `package.json`, `build-portable.mjs` et `prepare-release.mjs` s'y réfèrent). Changelog : `CHANGELOG.md`.
+`v1.5.5` — `APP_VERSION` dans `src/lib/types.ts` (source unique : `package.json`, `build-portable.mjs` et `prepare-release.mjs` s'y réfèrent). Changelog : `CHANGELOG.md`.

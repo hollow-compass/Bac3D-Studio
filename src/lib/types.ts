@@ -87,12 +87,23 @@ export interface ChangelogEntry {
   sections: readonly ChangelogSection[];
 }
 
-export const APP_VERSION = '1.5.4';
+export const APP_VERSION = '1.5.5';
 export const CONFIG_LS_SETTINGS_KEY = 'bac3d_studio_settings_v1';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.5.4', date: '2026-11-29', tag: 'Actuelle', sections: [
+    version: '1.5.5', date: '2026-11-29', tag: 'Actuelle', sections: [
+      {
+        title: 'Maintenance',
+        items: [
+          'Mise à jour des dépendances : lucide-react 1.84 (icônes), Vite 8.4, @types/react 19.3.3, @types/node 22.20.7.',
+          'Bundle hors-ligne et build régénérés sur ces versions. Aucun changement de géométrie, d’export ni d’interface.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '1.5.4', date: '2026-11-29', sections: [
       {
         title: 'Ajouts',
         items: [
