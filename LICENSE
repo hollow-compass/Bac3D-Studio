@@ -1,0 +1,82 @@
+# Licence d'utilisation — Bac3D Studio
+
+Copyright © 2026 Bac3D Studio. Tous droits réservés.
+
+## 1. Ce que cette licence accorde
+
+L'application peut être utilisée **gratuitement**, sans limite de durée, à des fins
+personnelles comme professionnelles. Aucun paiement n'est requis.
+
+Le fichier exécutable officiel peut être **copié et redistribué à l'identique**, sans
+modification et sans frais, à condition que ce fichier de licence l'accompagne. Toute
+autre forme de redistribution est interdite.
+
+## 2. Ce que cette licence n'accorde pas
+
+Le **code source** n'est pas fourni et n'est couvert par aucune licence : il ne peut être
+copié, modifié, réutilisé ni redistribué.
+
+Sont également interdits, sauf accord écrit préalable de l'auteur :
+
+- modifier l'application ou distribuer une version modifiée ;
+- décompiler, désassembler ou extraire le code source, **hors les cas où la loi
+  l'autorise expressément**, notamment à des fins d'interopérabilité ;
+- vendre, louer ou sous-licencier l'application ;
+- utiliser le nom, le logo ou les marques « Bac3D Studio » pour promouvoir un produit
+  dérivé ;
+- retirer les mentions de copyright et de licence.
+
+## 3. Ce que tu produis avec l'application
+
+Les fichiers que tu génères avec l'application — modèles `.STL` / `.3MF`, découpes et
+objets imprimés à partir d'eux — **t'appartiennent**. Cette licence ne pose aucune
+condition sur leur usage, leur vente ou leur diffusion.
+
+## 4. Ressources tierces
+
+Les bibliothèques, polices et données utilisées par l'application restent soumises à
+leurs licences d'origine et ne sont pas couvertes par la présente licence.
+
+## 5. Garantie
+
+L'application est fournie « en l'état », sans garantie d'aucune sorte, expresse ou
+implicite, y compris de qualité marchande ou d'aptitude à un usage particulier. L'auteur
+ne peut être tenu responsable des dommages directs ou indirects résultant de son
+utilisation.
+
+## 6. Droit applicable
+
+La présente licence est soumise au droit français.
+
+---
+
+# Application license — Bac3D Studio
+
+Copyright © 2026 Bac3D Studio. All rights reserved.
+
+**Use.** The application may be used free of charge, for any period, for personal or
+professional purposes. No payment is required.
+
+**Binary redistribution.** The official executable may be copied and redistributed
+unmodified and free of charge, provided this license accompanies it. Any other
+redistribution is prohibited.
+
+**Source code.** The source code is not provided and is not licensed. It may not be
+copied, modified, reused or redistributed.
+
+**Prohibited** without prior written permission: modifying the application or
+distributing a modified version; decompiling or reverse engineering it, except where
+expressly permitted by law; selling, renting or sublicensing it; using the
+« Bac3D Studio » name, logo or trademarks to promote a derivative product; removing
+copyright and license notices.
+
+**Your output.** Files you generate with the application — `.STL` / `.3MF` models, cuts
+and printed objects — belong to you. This license places no condition on their use, sale
+or distribution.
+
+**Third-party resources** remain under their original licenses.
+
+**Warranty.** Provided « as is », without warranty of any kind. The author is not liable
+for any direct or indirect damages arising from its use.
+
+**Governing law.** This license is governed by French law.
