@@ -1,11 +1,10 @@
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftRight, Box, CheckCircle2, Download, Monitor, RotateCcw } from 'lucide-react';
+import { ArrowLeftRight, Box, CheckCircle2, Download, RotateCcw } from 'lucide-react';
 const BinViewport3D = lazy(() => import('./components/BinViewport3D').then((m) => ({ default: m.BinViewport3D })));
 import { ChangelogModal } from './components/ChangelogModal';
 import { InspectorPanel, NumericParamKey } from './components/InspectorPanel';
 import { StatsBar } from './components/StatsBar';
 import {
-  buildZipArchive,
   export3MFBlob,
   exportSTLBlob,
   exportSplit3MFBlob,
@@ -38,7 +37,6 @@ import {
   ShapeType,
   clamp,
 } from './lib/types';
-import { generateReadmeTxt, generateWindowsPortableBat } from './lib/windowsPackager';
 import { checkClosedMesh, splitClosedMesh } from './lib/manifoldSplit';
 
 /** Délai de stabilisation avant de lancer une découpe Manifold (une seule à la fois). */
@@ -542,25 +540,6 @@ export default function App() {
     } catch (error) { notify('Découpe impossible', error instanceof Error ? error.message : 'Vérifiez le maillage et le plan.'); }
   };
 
-  const handleDownloadExePack = async () => {
-    if (__OFFLINE_BUILD__) return;
-    try {
-      const res = await fetch('/Bac3D_Studio_Offline.html', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Bundle hors-ligne introuvable');
-      const htmlText = await res.text();
-      const encoder = new TextEncoder();
-      const zipBlob = buildZipArchive([
-        { name: 'Bac3D_Studio.html', data: encoder.encode(htmlText) },
-        { name: 'Creer_Bac3D_Portable.bat', data: encoder.encode(generateWindowsPortableBat()) },
-        { name: 'LISEZMOI.txt', data: encoder.encode(generateReadmeTxt()) },
-      ]);
-      triggerDownload(zipBlob, `Bac3D_Studio_Portable_Pack_v${APP_VERSION}.zip`);
-      notify('Pack .EXE téléchargé', 'Décompressez puis lancez Creer_Bac3D_Portable.bat');
-    } catch {
-      notify('Erreur de téléchargement', 'Impossible de générer le pack portable');
-    }
-  };
-
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-cad-bg text-slate-100">
       {/* Barre supérieure */}
@@ -630,18 +609,6 @@ export default function App() {
             <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             <span>Réinitialiser</span>
           </button>
-
-          {!__OFFLINE_BUILD__ && (
-            <button
-              type="button"
-              onClick={handleDownloadExePack}
-              title={`Télécharger le pack Windows pour compiler Bac3D_Studio_v${APP_VERSION}.exe`}
-              className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Monitor className="w-3.5 h-3.5 shrink-0" />
-              <span>Télécharger .EXE</span>
-            </button>
-          )}
 
           <div className="flex items-center gap-1.5">
             <button
