@@ -12,11 +12,12 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 - **Contrôle avant export** : compatibilité XYZ et validation Manifold du maillage ; confirmation explicite en cas d'alerte.
 - **Découpe** : deux pièces à clés trapézoïdales, axes X/Y, position et jeu ajustables ; exports 3MF et ZIP de STL par pièce.
 - **Exports** : `.3MF` centré sur le plateau sélectionné et `.STL` binaire.
-- **Portable Windows** : exécutable autonome [Bac3D_Studio_v1.5.3.exe](./release/Bac3D_Studio_v1.5.3.exe) avec rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans le dossier `release/config/`.
+- **Version web installable (PWA)** : installation depuis le navigateur et fonctionnement hors ligne après la première visite (service worker, précache) ; mise à jour proposée via `Recharger` / `ignorer`, jamais imposée.
+- **Portable Windows** : exécutable autonome — **dernière version compilée** [`Bac3D_Studio_v1.5.3.exe`](./release/Bac3D_Studio_v1.5.3.exe), rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans `release/config/` ; le pack de la version courante se prépare avec `node scripts/prepare-release.mjs`.
 
 ## Utilisation rapide (Windows)
 
-Lancez [`release/Bac3D_Studio_v1.5.3.exe`](./release/Bac3D_Studio_v1.5.3.exe) — aucune installation ni connexion internet requise.
+Lancez [`release/Bac3D_Studio_v1.5.3.exe`](./release/Bac3D_Studio_v1.5.3.exe) (dernière version compilée) — aucune installation ni connexion internet requise.
 
 ## Développement & build
 

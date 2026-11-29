@@ -6,6 +6,7 @@
   "domScan": ["src"],
   "roles": {
     "src/main.tsx": "Point d’entrée React : monte `<App />` dans `#root`.",
+    "src/pwa.ts": "Enregistrement du service worker hors WebView2 et hors build autonome, bandeau de mise à jour proposée.",
     "src/App.tsx": "Composant racine : état global, orchestration découpe, exports, sauvegarde, chord clavier.",
     "src/lib/geometry.ts": "Moteur géométrique : résolution des paramètres, génération des triangles, capacité résine, stats bed-fit.",
     "src/lib/types.ts": "Types + données : `PARAM_LIMITS`, `PRINTERS`, `PRESETS`, `FILAMENT_COLORS`, `APP_VERSION`, `CHANGELOG`.",
