@@ -50,3 +50,6 @@ Les fichiers que tu génères — modèles `.STL` / `.3MF`, découpes et objets 
 t'appartiennent ; cette licence ne pose aucune condition sur leur usage, leur vente ou
 leur diffusion. Les ressources tierces restent sous leurs licences d'origine ; le nom, le
 logo et les marques Bac3D-Studio ne sont pas couverts.
+
+Le détail des bibliothèques, polices et ressources tierces embarquées est dans
+[THIRD_PARTY.md](./THIRD_PARTY.md).
