@@ -3,6 +3,7 @@
   "private": true,
   "license": "MIT",
   "version": "1.5.5",
+  "author": "Portfolio Dev",
   "description": "Générateur paramétrique STL / 3MF pour résine époxy et imprimantes FDM multi-fabricants",
   "type": "module",
   "scripts": {
