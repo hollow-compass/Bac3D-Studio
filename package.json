@@ -1,6 +1,7 @@
 {
   "name": "bac3d-studio",
   "private": true,
+  "license": "MIT",
   "version": "1.5.5",
   "description": "Générateur paramétrique STL / 3MF pour résine époxy et imprimantes FDM multi-fabricants",
   "type": "module",
