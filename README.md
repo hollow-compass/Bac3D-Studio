@@ -39,3 +39,14 @@ npm run codemap          # Régénère codemap.md
 - [RELEASE_NOTES_v1.5.5.md](./RELEASE_NOTES_v1.5.5.md) — notes de version de la `v1.5.5` (mise à jour des dépendances).
 - [codemap.md](./codemap.md) — index de navigation du code (ancres `fichier:ligne`, structure des gros fichiers, contrat DOM, invariants métier). Généré par `node scripts/generate-codemap.cjs`.
 - [AGENTS.md](./AGENTS.md) — consignes de développement (commandes, pièges vérifiés, vérification).
+
+## Licence
+
+Le code de Bac3D-Studio est sous **licence MIT** : usage, modification et redistribution
+autorisés, y compris commercialement, avec conservation de la mention de copyright et du
+texte de la licence — voir [LICENSE](./LICENSE).
+
+Les fichiers que tu génères — modèles `.STL` / `.3MF`, découpes et objets imprimés —
+t'appartiennent ; cette licence ne pose aucune condition sur leur usage, leur vente ou
+leur diffusion. Les ressources tierces restent sous leurs licences d'origine ; le nom, le
+logo et les marques Bac3D-Studio ne sont pas couverts.
