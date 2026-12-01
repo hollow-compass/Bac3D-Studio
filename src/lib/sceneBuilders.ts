@@ -133,6 +133,8 @@ const EDGE_KEY_STRIDE = 1 << 26;
  * ouvert garderait plusieurs Mo et ce gabarit n'est jamais atteint par le générateur de bacs.
  */
 const EDGE_FAST_MAX_CORNERS = 1 << 19;
+/** Angle (degrés) au-delà duquel une arête est affichée : chemin rapide et repli three.js doivent partager la même valeur. */
+const EDGE_THRESHOLD_DEG = 26;
 
 /**
  * Extraction d'arêtes équivalente à `new THREE.EdgesGeometry(geometry, thresholdAngle)`.
@@ -330,14 +332,14 @@ export function buildBinMeshPair(
   binMesh.castShadow = !isSoftwareGl;
   binMesh.receiveShadow = !isSoftwareGl;
 
-  const fastEdgePositions = extractEdgePositions(positions, 26);
+  const fastEdgePositions = extractEdgePositions(positions, EDGE_THRESHOLD_DEG);
   let edgesGeo: THREE.BufferGeometry;
   if (fastEdgePositions) {
     edgesGeo = new THREE.BufferGeometry();
     edgesGeo.setAttribute('position', new THREE.BufferAttribute(fastEdgePositions, 3));
   } else {
     // Maillage hors bornes du chemin rapide : repli sur l'implémentation three.js.
-    edgesGeo = new THREE.EdgesGeometry(geometry, 26);
+    edgesGeo = new THREE.EdgesGeometry(geometry, EDGE_THRESHOLD_DEG);
   }
   const edgesMat = new THREE.LineBasicMaterial({
     color: 0x0f172a,

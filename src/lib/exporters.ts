@@ -6,6 +6,37 @@ export interface ZipEntryInput {
   data: Uint8Array;
 }
 
+interface Bounds2D {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+/** Accumule la boîte englobante XY d'un sommet (bornes vides : min = +∞, max = -∞). */
+function extendBounds(b: Bounds2D, v: Vec3): void {
+  if (v[0] < b.minX) b.minX = v[0];
+  if (v[0] > b.maxX) b.maxX = v[0];
+  if (v[1] < b.minY) b.minY = v[1];
+  if (v[1] > b.maxY) b.maxY = v[1];
+}
+
+function boundsOfVertices(vertices: readonly Vec3[]): Bounds2D {
+  const b: Bounds2D = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  for (const v of vertices) extendBounds(b, v);
+  return b;
+}
+
+function boundsOfTriangles(parts: Iterable<Triangle[]>): Bounds2D {
+  const b: Bounds2D = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  for (const part of parts) {
+    for (const tri of part) {
+      for (const v of tri) extendBounds(b, v);
+    }
+  }
+  return b;
+}
+
 export function getExportFilename(cfg: BacParams, ext: 'stl' | '3mf'): string {
   const g = resolveBinGeometry(cfg);
   const dimTag = g.isRound
@@ -191,19 +222,10 @@ export function export3MFBlob(cfg: BacParams, printerKey: PrinterKey, precompute
   const printer = getPrinterSpec(printerKey, customPrinters);
   // Centrage exact de la boîte englobante réelle sur le plateau : prend en compte le bec verseur
   // et fonctionne aussi pour un assemblage de plusieurs pièces (découpe).
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const v of vertices) {
-    if (v[0] < minX) minX = v[0];
-    if (v[0] > maxX) maxX = v[0];
-    if (v[1] < minY) minY = v[1];
-    if (v[1] > maxY) maxY = v[1];
-  }
+  const bounds = boundsOfVertices(vertices);
   const hasGeometry = vertices.length > 0;
-  const cx = (hasGeometry ? printer.x * 0.5 - (minX + maxX) * 0.5 : 0).toFixed(3);
-  const cy = (hasGeometry ? printer.y * 0.5 - (minY + maxY) * 0.5 : 0).toFixed(3);
+  const cx = (hasGeometry ? printer.x * 0.5 - (bounds.minX + bounds.maxX) * 0.5 : 0).toFixed(3);
+  const cy = (hasGeometry ? printer.y * 0.5 - (bounds.minY + bounds.maxY) * 0.5 : 0).toFixed(3);
 
   const contentTypesXml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -276,21 +298,7 @@ export interface SplitLayout {
  * la plus grande dimension).
  */
 export function layoutSplitParts(parts: [Triangle[], Triangle[]], axis: SplitAxis = 'x', gap = 8): SplitLayout {
-  const bounds = parts.map((part) => {
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (const tri of part) {
-      for (const v of tri) {
-        if (v[0] < minX) minX = v[0];
-        if (v[0] > maxX) maxX = v[0];
-        if (v[1] < minY) minY = v[1];
-        if (v[1] > maxY) maxY = v[1];
-      }
-    }
-    return { minX, maxX, minY, maxY };
-  });
+  const bounds = parts.map((part) => boundsOfTriangles([part]));
 
   const shifts = [0, 0];
   if (Number.isFinite(bounds[0].minX) && Number.isFinite(bounds[1].minX)) {
@@ -306,25 +314,12 @@ export function layoutSplitParts(parts: [Triangle[], Triangle[]], axis: SplitAxi
     axis === 'x' ? [v[0] + shifts[index], v[1], v[2]] : [v[0], v[1] + shifts[index], v[2]]
   ) as Vec3))) as [Triangle[], Triangle[]];
 
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const part of moved) {
-    for (const tri of part) {
-      for (const v of tri) {
-        if (v[0] < minX) minX = v[0];
-        if (v[0] > maxX) maxX = v[0];
-        if (v[1] < minY) minY = v[1];
-        if (v[1] > maxY) maxY = v[1];
-      }
-    }
-  }
+  const total = boundsOfTriangles(moved);
 
   return {
     parts: moved,
-    width: Number.isFinite(minX) ? maxX - minX : 0,
-    length: Number.isFinite(minY) ? maxY - minY : 0,
+    width: Number.isFinite(total.minX) ? total.maxX - total.minX : 0,
+    length: Number.isFinite(total.minY) ? total.maxY - total.minY : 0,
   };
 }
 

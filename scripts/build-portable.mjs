@@ -9,6 +9,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const outDir = path.join(rootDir, 'public');
 const outHtmlPath = path.join(outDir, 'Bac3D_Studio_Offline.html');
+// Copie servie par GitHub Pages : régénérée en même temps pour qu'elle ne dérive pas.
+const pagesHtmlPath = path.join(rootDir, 'docs', 'application.html');
 
 const typesSrc = fs.readFileSync(path.join(rootDir, 'src', 'lib', 'types.ts'), 'utf8');
 const versionMatch = typesSrc.match(/APP_VERSION\s*=\s*'([^']+)'/);
@@ -78,5 +80,8 @@ const html = `<!doctype html>
 
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outHtmlPath, html, 'utf8');
+fs.mkdirSync(path.dirname(pagesHtmlPath), { recursive: true });
+fs.writeFileSync(pagesHtmlPath, html, 'utf8');
 const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
 console.log(`Built 100% offline React bundle: ${outHtmlPath} (${kb} KB)`);
+console.log(`Published Pages copy: ${pagesHtmlPath}`);

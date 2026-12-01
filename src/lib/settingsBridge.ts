@@ -3,6 +3,7 @@ import {
   BacConfig,
   CONFIG_LS_SETTINGS_KEY,
   INITIAL_CONFIG,
+  PARAM_LIMITS,
   PRINTERS,
   PrinterKey,
   PrinterSpec,
@@ -111,7 +112,9 @@ export function parseSavedSettings(raw: unknown): BacConfig | null {
     splitEnabled: Boolean(obj.splitEnabled),
     splitAxis,
     splitPosition: clamp(rawSplit, -splitLimit, splitLimit),
-    keyClearance: typeof obj.keyClearance === 'number' && Number.isFinite(obj.keyClearance) ? Math.max(0.1, Math.min(0.5, obj.keyClearance)) : 0.25,
+    keyClearance: typeof obj.keyClearance === 'number' && Number.isFinite(obj.keyClearance)
+      ? clamp(obj.keyClearance, PARAM_LIMITS.keyClearance.min, PARAM_LIMITS.keyClearance.max)
+      : INITIAL_CONFIG.keyClearance,
     filamentColor,
     activePreset: isPresetKey(obj.activePreset) ? obj.activePreset : null,
   };

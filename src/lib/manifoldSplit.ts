@@ -1,4 +1,5 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
+import { INITIAL_CONFIG } from './types';
 import type { Triangle, Vec3, SplitAxis } from './types';
 
 // Dimensions des clés d'assemblage trapézoïdales (mm)
@@ -123,7 +124,7 @@ export async function splitClosedMesh(
   position: number,
   height: number,
   span: number,
-  clearance = 0.25,
+  clearance = INITIAL_CONFIG.keyClearance,
   draftDeg = 0,
 ): Promise<[Triangle[], Triangle[]]> {
   const kernel = await getKernel();

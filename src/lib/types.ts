@@ -312,6 +312,7 @@ export const PARAM_LIMITS = {
   rows: { min: 1, max: 6 },
   dividerHeightPct: { min: 25, max: 100 },
   fillLevelPct: { min: 10, max: 100 },
+  keyClearance: { min: 0.1, max: 0.5 },
 } as const;
 
 // Volumes de construction officiels constructeur (X×Y×Z en mm, valeurs nominales

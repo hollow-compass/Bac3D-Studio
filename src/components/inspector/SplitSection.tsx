@@ -1,5 +1,6 @@
 import { ChangeEvent } from 'react';
 import { Scissors } from 'lucide-react';
+import { PARAM_LIMITS } from '../../lib/types';
 import type { SplitPanelState } from '../InspectorPanel';
 import { SectionHeader } from './SectionHeader';
 
@@ -72,8 +73,8 @@ export function SplitSection({ split }: SplitSectionProps) {
             <input
               id="split-clearance"
               type="range"
-              min="0.1"
-              max="0.5"
+              min={PARAM_LIMITS.keyClearance.min}
+              max={PARAM_LIMITS.keyClearance.max}
               step="0.05"
               value={split.keyClearance}
               onChange={(event) => split.onKeyClearance(Number(event.target.value))}
