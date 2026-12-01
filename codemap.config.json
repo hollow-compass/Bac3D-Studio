@@ -21,7 +21,7 @@
     "src/components/NumericInput.tsx": "Champ numérique réutilisable.",
     "src/components/ParamSlider.tsx": "Slider réutilisable.",
     "src/components/ChangelogModal.tsx": "Modal des notes de version.",
-    "src/components/StatsBar.tsx": "Barre de statistiques (dimensions, capacité résine, volume, compatibilité plateau).",
+    "src/components/StatusBar.tsx": "Barre d’état (dimensions, capacité résine, volume, compatibilité plateau, état d’enregistrement).",
     "src/index.css": "Thème Tailwind 4 + variables CSS.",
     "scripts/build-portable.mjs": "Build du bundle HTML hors-ligne (IIFE) dans `public/`.",
     "scripts/prepare-release.mjs": "Prépare la release : compile le packager, émet `.bat` + `LISEZMOI.txt`.",

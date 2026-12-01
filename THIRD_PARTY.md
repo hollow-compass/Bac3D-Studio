@@ -8,7 +8,7 @@ les fichiers générés par l'utilisateur lui appartiennent.
 
 | Composant | Version | Licence | Titulaire | Source |
 | --- | --- | --- | --- | --- |
-| React / React DOM | 19.0 | MIT | Meta Platforms, Inc. et contributeurs | https://react.dev |
+| React / React DOM | 19.3 | MIT | Meta Platforms, Inc. et contributeurs | https://react.dev |
 | three.js | 0.187 | MIT | three.js authors | https://threejs.org |
 | manifold-3d | 3.5.5 | Apache-2.0 | Emmett Lalish | https://github.com/elalish/manifold |
 | lucide-react (icônes Lucide) | 1.84 | ISC | Lucide contributors | https://lucide.dev |
