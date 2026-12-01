@@ -36,7 +36,7 @@ npm run codemap          # Régénère codemap.md
 ## Documentation
 
 - [CHANGELOG.md](./CHANGELOG.md) — historique complet des versions (`v1.0` → `v1.5.7`).
-- [RELEASE_NOTES_v1.5.7.md](./RELEASE_NOTES_v1.5.7.md) — notes de version de la `v1.5.7` (lisibilité de l'interface sur grand écran).
+- [RELEASE_NOTES.md](./RELEASE_NOTES.md) — notes de version, de la `v1.0` à la `v1.5.7`, réunies dans un document unique (la `v1.5.7` traite de la lisibilité de l'interface sur grand écran).
 - [codemap.md](./codemap.md) — index de navigation du code (ancres `fichier:ligne`, structure des gros fichiers, contrat DOM, invariants métier). Généré par `node scripts/generate-codemap.cjs`.
 - [AGENTS.md](./AGENTS.md) — consignes de développement (commandes, pièges vérifiés, vérification).
 

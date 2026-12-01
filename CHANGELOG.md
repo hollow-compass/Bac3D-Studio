@@ -11,6 +11,9 @@ Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fi
 - **Panneau proportionnel** : `380 px` à 1 000 px de large, `477` en 1 920, `530` en 2 560, `583` en 3 840 — exprimé en `rem`, il suit la même échelle que le texte. La pastille de compatibilité plateau est traitée de la même façon.
 - Bundle hors-ligne et EXE régénérés ; mesures faites sur le bundle livré, pas sur le serveur de développement.
 
+### Documentation
+- **Notes de version réunies** : les dix fichiers `RELEASE_NOTES_v<version>.md` fusionnent en un document unique `RELEASE_NOTES.md` (`v1.0` → `v1.5.7`), référencé par `prepare-release.mjs`, le README et la page de présentation.
+
 ## [1.5.6] — 2026-12-01
 
 ### Interface

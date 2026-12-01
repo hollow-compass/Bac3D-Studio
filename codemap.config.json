@@ -131,7 +131,7 @@
     { "title": "Clé en retrait sur la paroi locale", "detail": "Position = paroi extérieure *locale au plan de coupe* − (largeur de clé + jeu)/2 − `KEY_WALL_MARGIN` (0,8 mm) ; clés omises si l'ancrage est < `MIN_KEY_EMBED` (0,4 mm), clé mâle recouvrant sa pièce de `KEY_ROOT_OVERLAP` (0,2 mm) — sinon clé flottante (`src/lib/manifoldSplit.ts`)." },
     { "title": "Tolérance plateau 0,01 mm", "detail": "Au-delà, l’export déclenche un avertissement ; la découpe hors plateau demande confirmation." },
     { "title": "Triangles dégénérés bloqués", "detail": "Coordonnées non finies ou aire < 1e-8 ⇒ avertissement avant export." },
-    { "title": "`APP_VERSION` est la source unique", "detail": "`src/lib/types.ts` ; le nom du fichier de notes de version en dérive (`RELEASE_NOTES_v<x>.md`)." },
+    { "title": "`APP_VERSION` est la source unique", "detail": "`src/lib/types.ts` ; les notes de version vont dans un document unique, `RELEASE_NOTES.md`, complété d'une section par bump." },
     { "title": "SHA-256 NuGet WebView2 épinglé", "detail": "Le `.bat` vérifie `$expectedNupkgSha256` ; `toAssemblyVersion()` obligatoire sinon `csc.exe` échoue (CS0647)." }
   ],
   "flows": [

@@ -8,7 +8,7 @@ fs.mkdirSync(releaseDir, { recursive: true });
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const typesSrc = fs.readFileSync(path.join(root, 'src', 'lib', 'types.ts'), 'utf8');
 const appVersion = typesSrc.match(/APP_VERSION\s*=\s*'([^']+)'/)?.[1] ?? pkg.version;
-const releaseNotes = path.join(root, `RELEASE_NOTES_v${appVersion}.md`);
+const releaseNotes = path.join(root, 'RELEASE_NOTES.md');
 const copyIfDifferent = (source, destination) => {
   if (!fs.existsSync(source)) return;
   if (path.resolve(source).toLowerCase() !== path.resolve(destination).toLowerCase()) fs.copyFileSync(source, destination);
