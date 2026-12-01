@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import {
   BacConfig,
   DimensionMode,
@@ -13,7 +14,7 @@ import { ResinSection } from './inspector/ResinSection';
 import { ShapeSection } from './inspector/ShapeSection';
 import { SplitSection } from './inspector/SplitSection';
 import { WallsSection } from './inspector/WallsSection';
-import { SectionRail } from './SectionRail';
+import { SectionRail, SECTION_LABELS } from './SectionRail';
 
 export type NumericParamKey =
   | 'cornerRadius'
@@ -77,11 +78,38 @@ export function InspectorPanel({
   split,
 }: InspectorPanelProps) {
   const [section, setSection] = useState<InspectorSection>('shape');
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   return (
-    <aside className="w-full md:w-[380px] xl:w-[424px] shrink-0 flex bg-cad-panel border-b md:border-b-0 md:border-r border-cad-border min-h-0">
-      <SectionRail active={section} onSelect={setSection} />
-      <div className="flex-1 min-w-0 flex flex-col min-h-0">
+    <aside
+      className={`w-full md:w-[380px] xl:w-[424px] shrink-0 flex max-md:flex-col bg-cad-panel border-b md:border-b-0 md:border-r border-cad-border min-h-0 max-md:fixed max-md:inset-x-0 max-md:bottom-8 max-md:z-40 max-md:overflow-hidden max-md:rounded-t-2xl max-md:border max-md:border-b-0 max-md:shadow-2xl max-md:transition-[max-height] max-md:duration-200 ${
+        sheetOpen ? 'max-md:max-h-[62vh]' : 'max-md:max-h-[4.25rem]'
+      }`}
+    >
+      {/* Poignée de la feuille basse (mobile uniquement) */}
+      <button
+        type="button"
+        onClick={() => setSheetOpen((open) => !open)}
+        aria-expanded={sheetOpen}
+        aria-label={sheetOpen ? 'Replier les réglages' : 'Déplier les réglages'}
+        className="hidden max-md:flex h-6 w-full shrink-0 cursor-pointer items-center justify-between border-b border-cad-border/60 px-3"
+      >
+        <span className="text-[10px] uppercase tracking-wide text-slate-400">{SECTION_LABELS[section]}</span>
+        {sheetOpen ? (
+          <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+        ) : (
+          <ChevronUp className="h-3.5 w-3.5 text-slate-400" />
+        )}
+      </button>
+
+      <SectionRail
+        active={section}
+        onSelect={(next) => {
+          setSection(next);
+          setSheetOpen(true);
+        }}
+      />
+      <div className={`flex-1 min-w-0 flex flex-col min-h-0 ${sheetOpen ? '' : 'max-md:hidden'}`}>
         <div className="shrink-0 border-b border-cad-border">
           <PresetChips config={config} onApplyPreset={onApplyPreset} />
           <DimensionStrip

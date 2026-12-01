@@ -48,10 +48,10 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
 
   return (
     <div className="bg-cad-panel border-t border-cad-border px-4 h-8 flex items-center gap-3 font-mono text-[10.5px] tabular-nums overflow-hidden shrink-0 whitespace-nowrap">
-      <Metric label="Base" value={`${baseDims} mm`} title={`Dimensions Base (Z=0) : ${baseDims} mm`} />
-      <Divider />
-      <Metric label="Haut" value={`${topDims} mm`} tone="text-prusa-400" title={`Hors-tout Haut (Dépouille + Rebord) : ${topDims} mm`} />
-      <Divider />
+      <Metric label="Base" value={`${baseDims} mm`} title={`Dimensions Base (Z=0) : ${baseDims} mm`} className="max-md:hidden" />
+      <Divider className="max-md:hidden" />
+      <Metric label="Haut" value={`${topDims} mm`} tone="text-prusa-400" title={`Hors-tout Haut (Dépouille + Rebord) : ${topDims} mm`} className="max-md:hidden" />
+      <Divider className="max-md:hidden" />
       <Metric
         label={stats.fillLevelPct < 100 ? `Résine ${stats.fillLevelPct}%` : 'Résine'}
         value={`${stats.resinFillMl.toFixed(1)} mL`}
@@ -65,7 +65,7 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
       <div className="min-w-0 flex-1" />
       <div
         title={fitTitle}
-        className={`relative flex h-[23px] max-w-[275px] shrink-0 items-center gap-1.5 overflow-hidden rounded-md border px-2 ${statusStyle}`}
+        className={`relative flex h-[23px] max-w-[275px] shrink-0 items-center gap-1.5 overflow-hidden rounded-md border px-2 max-md:max-w-[200px] ${statusStyle}`}
       >
         {fit === 'over' ? <AlertTriangle className="h-3 w-3 shrink-0" /> : <CheckCircle2 className="h-3 w-3 shrink-0" />}
         <span className="truncate">{statusCopy}</span>
@@ -75,7 +75,7 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
           </span>
         )}
       </div>
-      <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-cad-border pl-3 text-slate-400" title={saveState === 'saved' ? 'Tous les réglages sont enregistrés.' : 'Enregistrement des réglages en cours…'}>
+      <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-cad-border pl-3 text-slate-400 max-md:hidden" title={saveState === 'saved' ? 'Tous les réglages sont enregistrés.' : 'Enregistrement des réglages en cours…'}>
         {saveState === 'saving'
           ? <LoaderCircle className="h-3 w-3 animate-spin text-sky-400" />
           : <Circle className="h-2 w-2 fill-emerald-400 text-emerald-400" />}

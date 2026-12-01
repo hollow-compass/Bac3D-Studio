@@ -790,7 +790,7 @@ export default function App() {
           split={splitPanel}
         />
 
-        <main className="flex-1 flex flex-col min-w-0 md:overflow-hidden">
+        <main className="flex-1 flex flex-col min-w-0 md:overflow-hidden max-md:pb-16">
           <Suspense fallback={<div className="flex-1 min-h-[380px] flex items-center justify-center text-slate-400">Chargement de la vue 3D…</div>}><BinViewport3D
             config={config}
             triangles={viewportTriangles}
