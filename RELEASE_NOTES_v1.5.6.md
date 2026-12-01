@@ -27,6 +27,19 @@ La barre d'état distingue *tient sur le plateau*, *proche limite* (moins de 10 
 - Deux colonnes s'activent dès **768 px** de large au lieu de 1024 px. Sur une fenêtre de 1 000 px (écran 1080p à 150 %), le panneau ne repousse plus la vue 3D hors de l'écran.
 - Sous 768 px, le panneau devient une **feuille basse repliable** au-dessus de la barre d'état : la vue 3D garde la hauteur.
 
+## Grands écrans
+
+Les tailles de texte ne sont plus figées en pixels : elles suivent désormais la largeur de la fenêtre.
+
+| Largeur | Taille de base | Panneau |
+| --- | --- | --- |
+| jusqu'à 1 919 px | 16 px | 380 px |
+| 1 920 px et plus | 17 px | 404 px |
+| 2 560 px et plus | 18 px | 477 px |
+| 3 200 px et plus | 20 px | 530 px |
+
+Sur un écran 4K à 100 %, le texte des libellés passe ainsi de 10 à 12,5 px et celui des boutons de 12 à 15 px. En 4K à 150 % de mise à l'échelle, le palier 2 560 px s'applique et reste confortable.
+
 ## Catalogue d'imprimantes
 
 13 modèles 2025-2026 ajoutés — **32 modèles** au total, 7 fabricants :

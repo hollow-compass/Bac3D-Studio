@@ -13,7 +13,7 @@ export function SectionHeader({ title, summary, Icon }: SectionHeaderProps) {
         <Icon className="w-4 h-4 shrink-0 text-sky-400" strokeWidth={1.8} />
         <span className="truncate">{title}</span>
       </h2>
-      <span className="shrink-0 rounded-full border border-cad-border bg-slate-900/70 px-2 py-0.5 font-mono text-[10px] tabular-nums text-slate-400">
+      <span className="shrink-0 rounded-full border border-cad-border bg-slate-900/70 px-2 py-0.5 font-mono text-[0.625rem] tabular-nums text-slate-400">
         {summary}
       </span>
     </div>

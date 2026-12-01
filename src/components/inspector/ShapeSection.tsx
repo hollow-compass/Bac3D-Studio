@@ -50,7 +50,7 @@ export function ShapeSection({
                 ? 'Hauteur utile insuffisante (≥ 8 mm requis pour le bec verseur)'
                 : 'Ajoute un bec verseur lisse en mode Rond'
             }
-            className={`rounded-lg border px-2 py-2 text-[11px] font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`rounded-lg border px-2 py-2 text-[0.6875rem] font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               stats.hasSpout
                 ? 'border-sky-400/60 bg-sky-500/20 text-sky-200'
                 : config.hasSpout && isRound
@@ -72,7 +72,7 @@ export function ShapeSection({
                 ? 'Dimensions insuffisantes pour un épaulement 45° sans supports'
                 : 'Épaulement 45° sans supports (met dépouille et rebord à 0)'
             }
-            className={`rounded-lg border px-2 py-2 text-[11px] font-semibold transition-colors duration-150 cursor-pointer ${
+            className={`rounded-lg border px-2 py-2 text-[0.6875rem] font-semibold transition-colors duration-150 cursor-pointer ${
               stats.stackable
                 ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
                 : config.stackable
@@ -93,7 +93,7 @@ export function ShapeSection({
           <BookOpen className="h-3.5 w-3.5 text-sky-400" />
           Guide rapide
         </h3>
-        <ol className="space-y-1.5 text-[10px] leading-relaxed text-slate-400">
+        <ol className="space-y-1.5 text-[0.625rem] leading-relaxed text-slate-400">
           <li><span className="mr-1.5 font-mono font-semibold text-prusa-400">01</span><strong className="text-slate-200">Exportation :</strong> préférez <span className="font-mono text-sky-300">.3MF</span> (centré plateau PrusaSlicer) ou <span className="font-mono text-sky-300">.STL</span> étanche, avec 4+ périmètres ou remplissage 100 %.</li>
           <li><span className="mr-1.5 font-mono font-semibold text-emerald-400">02</span><strong className="text-slate-200">Démoulage résine :</strong> PP anti-adhérent, une dépouille <span className="font-mono text-emerald-300">≥ 5°</span> et un rebord supérieur facilitent le démoulage.</li>
         </ol>

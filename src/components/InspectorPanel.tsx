@@ -82,7 +82,7 @@ export function InspectorPanel({
 
   return (
     <aside
-      className={`w-full md:w-[380px] xl:w-[424px] shrink-0 flex max-md:flex-col bg-cad-panel border-b md:border-b-0 md:border-r border-cad-border min-h-0 max-md:fixed max-md:inset-x-0 max-md:bottom-8 max-md:z-40 max-md:overflow-hidden max-md:rounded-t-2xl max-md:border max-md:border-b-0 max-md:shadow-2xl max-md:transition-[max-height] max-md:duration-200 ${
+      className={`w-full md:w-[23.75rem] xl:w-[26.5rem] shrink-0 flex max-md:flex-col bg-cad-panel border-b md:border-b-0 md:border-r border-cad-border min-h-0 max-md:fixed max-md:inset-x-0 max-md:bottom-8 max-md:z-40 max-md:overflow-hidden max-md:rounded-t-2xl max-md:border max-md:border-b-0 max-md:shadow-2xl max-md:transition-[max-height] max-md:duration-200 ${
         sheetOpen ? 'max-md:max-h-[62vh]' : 'max-md:max-h-[4.25rem]'
       }`}
     >
@@ -94,7 +94,7 @@ export function InspectorPanel({
         aria-label={sheetOpen ? 'Replier les réglages' : 'Déplier les réglages'}
         className="hidden max-md:flex h-6 w-full shrink-0 cursor-pointer items-center justify-between border-b border-cad-border/60 px-3"
       >
-        <span className="text-[10px] uppercase tracking-wide text-slate-400">{SECTION_LABELS[section]}</span>
+        <span className="text-[0.625rem] uppercase tracking-wide text-slate-400">{SECTION_LABELS[section]}</span>
         {sheetOpen ? (
           <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
         ) : (

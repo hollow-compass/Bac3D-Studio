@@ -41,8 +41,8 @@ export function DimensionStrip({
               className="min-w-0 rounded-lg border border-cad-border bg-slate-950/60 px-1.5 pb-1 pt-0.5 transition-colors focus-within:border-prusa-500"
             >
               <span className="flex items-baseline justify-between gap-1">
-                <span className="truncate text-[9px] uppercase tracking-wide text-slate-500">{caption}</span>
-                <span className="shrink-0 font-mono text-[8px] text-slate-600" aria-hidden="true">mm</span>
+                <span className="truncate text-[0.5625rem] uppercase tracking-wide text-slate-500">{caption}</span>
+                <span className="shrink-0 font-mono text-[0.5rem] text-slate-600" aria-hidden="true">mm</span>
               </span>
               <NumericInput
                 id={`dimension-${axis}`}
@@ -59,7 +59,7 @@ export function DimensionStrip({
         })}
       </div>
       {inner && (
-        <p className="truncate text-[10px] font-mono tabular-nums text-sky-300/80" title="Cotes utiles intérieures">
+        <p className="truncate text-[0.625rem] font-mono tabular-nums text-sky-300/80" title="Cotes utiles intérieures">
           Cotes utiles · base ext. {round
             ? `Ø${stats.baseW.toFixed(1)} × ${stats.height.toFixed(1)} mm`
             : `${stats.baseL.toFixed(1)} × ${stats.baseW.toFixed(1)} × ${stats.height.toFixed(1)} mm`}
@@ -76,7 +76,7 @@ export function DimensionStrip({
               type="button"
               title={title}
               onClick={() => onDimensionModeChange(id)}
-              className={`flex-1 rounded-md px-1 py-1 text-[10px] font-semibold transition-colors duration-150 cursor-pointer ${
+              className={`flex-1 rounded-md px-1 py-1 text-[0.625rem] font-semibold transition-colors duration-150 cursor-pointer ${
                 config.dimensionMode === id ? 'bg-sky-500 text-slate-950' : 'text-slate-500 hover:text-slate-200'
               }`}
             >
@@ -84,7 +84,7 @@ export function DimensionStrip({
             </button>
           ))}
         </div>
-        <span className="self-center text-[10px] text-slate-600">·</span>
+        <span className="self-center text-[0.625rem] text-slate-600">·</span>
         <div className="flex rounded-lg border border-cad-border bg-slate-950/60 p-0.5">
           {([
             { id: 'rect', text: 'Rectangulaire' },
@@ -95,7 +95,7 @@ export function DimensionStrip({
               key={id}
               type="button"
               onClick={() => onShapeChange(id)}
-              className={`flex-1 rounded-md px-1 py-1 text-[10px] font-semibold transition-colors duration-150 cursor-pointer ${
+              className={`flex-1 rounded-md px-1 py-1 text-[0.625rem] font-semibold transition-colors duration-150 cursor-pointer ${
                 config.shape === id ? 'bg-prusa-500 text-white' : 'text-slate-500 hover:text-slate-200'
               }`}
             >

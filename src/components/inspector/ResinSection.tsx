@@ -82,7 +82,7 @@ export function ResinSection({ config, stats, onNumericParam }: ResinSectionProp
                   setFillDraft(pct);
                   onNumericParam('fillLevelPct', pct);
                 }}
-                className={`rounded-md border border-cad-border bg-slate-900 px-2 py-0.5 font-mono text-[11px] transition-colors duration-150 cursor-pointer hover:bg-slate-800 ${
+                className={`rounded-md border border-cad-border bg-slate-900 px-2 py-0.5 font-mono text-[0.6875rem] transition-colors duration-150 cursor-pointer hover:bg-slate-800 ${
                   config.fillLevelPct === pct ? 'border-emerald-500/60 text-emerald-300' : 'text-slate-300'
                 }`}
               >
@@ -90,10 +90,10 @@ export function ResinSection({ config, stats, onNumericParam }: ResinSectionProp
               </button>
             ))}
           </div>
-          <span className="font-mono text-[10px] tabular-nums text-slate-500">Max : {stats.capacityMl.toFixed(1)} mL</span>
+          <span className="font-mono text-[0.625rem] tabular-nums text-slate-500">Max : {stats.capacityMl.toFixed(1)} mL</span>
         </div>
       </div>
-      <p className="text-[10px] leading-relaxed text-slate-500">
+      <p className="text-[0.625rem] leading-relaxed text-slate-500">
         Estimation du volume de résine selon la géométrie intérieure et le niveau choisi.
       </p>
     </section>

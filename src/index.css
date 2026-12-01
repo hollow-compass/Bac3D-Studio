@@ -20,6 +20,27 @@
     color: #f1f5f9;
     font-family: var(--font-sans);
   }
+
+  /* Écrans très larges (4K, multi-moniteurs) : toutes les tailles de Tailwind sont
+     exprimées en rem, la racine pilote donc l'échelle de l'interface entière.
+     Les pas restent modérés pour ne pas casser la densité du panneau. */
+  @media (min-width: 1920px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  @media (min-width: 2560px) {
+    html {
+      font-size: 18px;
+    }
+  }
+
+  @media (min-width: 3200px) {
+    html {
+      font-size: 20px;
+    }
+  }
 }
 
 /* Barres de défilement fines style CAD */

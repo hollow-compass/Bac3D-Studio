@@ -103,6 +103,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
           'Barre d’état de 32 px à la place du bandeau de statistiques : compatibilité plateau à trois niveaux (tient, proche limite, dépassement) avec marge chiffrée, et état d’enregistrement visible.',
           'Sous 768 px, l’inspecteur devient une feuille basse repliable : la vue 3D garde l’essentiel de la hauteur.',
           'Deux colonnes dès 768 px au lieu de 1024 px : sur un écran à 1 000 px de large, l’inspecteur ne repousse plus la vue 3D sous la fenêtre.',
+          'Écrans très larges : les tailles de texte suivent la largeur (17 px ≥ 1920, 18 px ≥ 2560, 20 px ≥ 3200), pour rester lisibles en 4K.',
         ],
       },
       {

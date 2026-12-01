@@ -47,7 +47,7 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
       : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300';
 
   return (
-    <div className="bg-cad-panel border-t border-cad-border px-4 h-8 flex items-center gap-3 font-mono text-[10.5px] tabular-nums overflow-hidden shrink-0 whitespace-nowrap">
+    <div className="bg-cad-panel border-t border-cad-border px-4 h-8 flex items-center gap-3 font-mono text-[0.65625rem] tabular-nums overflow-hidden shrink-0 whitespace-nowrap">
       <Metric label="Base" value={`${baseDims} mm`} title={`Dimensions Base (Z=0) : ${baseDims} mm`} className="max-md:hidden" />
       <Divider className="max-md:hidden" />
       <Metric label="Haut" value={`${topDims} mm`} tone="text-prusa-400" title={`Hors-tout Haut (Dépouille + Rebord) : ${topDims} mm`} className="max-md:hidden" />
@@ -65,7 +65,7 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
       <div className="min-w-0 flex-1" />
       <div
         title={fitTitle}
-        className={`relative flex h-[23px] max-w-[275px] shrink-0 items-center gap-1.5 overflow-hidden rounded-md border px-2 max-md:max-w-[200px] ${statusStyle}`}
+        className={`relative flex h-[1.4375rem] max-w-[17.1875rem] shrink-0 items-center gap-1.5 overflow-hidden rounded-md border px-2 max-md:max-w-[12.5rem] ${statusStyle}`}
       >
         {fit === 'over' ? <AlertTriangle className="h-3 w-3 shrink-0" /> : <CheckCircle2 className="h-3 w-3 shrink-0" />}
         <span className="truncate">{statusCopy}</span>

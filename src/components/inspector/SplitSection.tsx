@@ -90,7 +90,7 @@ export function SplitSection({ split }: SplitSectionProps) {
             Pièces séparées
           </label>
           {(status || split.loading) && (
-            <p role={split.error ? 'alert' : 'status'} className={`min-h-4 text-[11px] ${statusTone}`}>
+            <p role={split.error ? 'alert' : 'status'} className={`min-h-4 text-[0.6875rem] ${statusTone}`}>
               {status}
             </p>
           )}
@@ -98,14 +98,14 @@ export function SplitSection({ split }: SplitSectionProps) {
             <button
               type="button"
               onClick={split.onExport3MF}
-              className="rounded-lg bg-violet-600 px-2 py-2 text-[11px] font-semibold text-white transition-colors duration-150 hover:bg-violet-500 cursor-pointer"
+              className="rounded-lg bg-violet-600 px-2 py-2 text-[0.6875rem] font-semibold text-white transition-colors duration-150 hover:bg-violet-500 cursor-pointer"
             >
               Exporter coupe 3MF
             </button>
             <button
               type="button"
               onClick={split.onExportZip}
-              className="rounded-lg border border-violet-500/40 bg-violet-500/10 px-2 py-2 text-[11px] font-semibold text-violet-200 transition-colors duration-150 hover:bg-violet-500/20 cursor-pointer"
+              className="rounded-lg border border-violet-500/40 bg-violet-500/10 px-2 py-2 text-[0.6875rem] font-semibold text-violet-200 transition-colors duration-150 hover:bg-violet-500/20 cursor-pointer"
             >
               ZIP des STL
             </button>

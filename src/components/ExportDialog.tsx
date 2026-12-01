@@ -59,7 +59,7 @@ export function ExportDialog({
           <h2 id="export-dialog-title" className="text-sm font-semibold text-white">
             {title}
           </h2>
-          {subtitle && <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-[0.6875rem] leading-relaxed text-slate-400">{subtitle}</p>}
         </header>
 
         <ul className="space-y-2 px-5 py-4">
@@ -69,8 +69,8 @@ export function ExportDialog({
               <li key={item.label} className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 ${box}`}>
                 <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${text}`} />
                 <div className="min-w-0">
-                  <div className={`text-[11px] font-semibold ${text}`}>{item.label}</div>
-                  <div className="mt-0.5 break-words font-mono text-[10.5px] leading-relaxed text-slate-400">
+                  <div className={`text-[0.6875rem] font-semibold ${text}`}>{item.label}</div>
+                  <div className="mt-0.5 break-words font-mono text-[0.65625rem] leading-relaxed text-slate-400">
                     {item.detail}
                   </div>
                 </div>

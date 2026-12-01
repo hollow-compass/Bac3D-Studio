@@ -670,7 +670,7 @@ export default function App() {
                 · Édition Résine &amp; Multi-imprimantes
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-tight whitespace-nowrap">
+            <p className="text-[0.6875rem] text-slate-400 leading-tight whitespace-nowrap">
               {__OFFLINE_BUILD__
                 ? 'Générateur paramétrique STL / 3MF · Mode Portable Hors-Ligne'
                 : 'Générateur paramétrique STL / 3MF'}
@@ -846,7 +846,7 @@ export default function App() {
         <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
         <div>
           <div className="text-xs font-semibold text-white">{toast.title}</div>
-          {toast.sub && <div className="text-[11px] font-mono text-slate-400">{toast.sub}</div>}
+          {toast.sub && <div className="text-[0.6875rem] font-mono text-slate-400">{toast.sub}</div>}
         </div>
       </div>
     </div>

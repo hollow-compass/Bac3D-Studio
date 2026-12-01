@@ -29,13 +29,13 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
         onChange={(v) => onNumericParam('wallThickness', v)}
         footer={
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="mr-1 text-[10px] text-slate-500">Raccourcis :</span>
+            <span className="mr-1 text-[0.625rem] text-slate-500">Raccourcis :</span>
             {WALL_QUICK_VALUES.map((val) => (
               <button
                 key={val}
                 type="button"
                 onClick={() => onNumericParam('wallThickness', val)}
-                className={`rounded-md border border-cad-border bg-slate-900 px-2 py-0.5 font-mono text-[11px] transition-colors duration-150 cursor-pointer hover:bg-slate-800 ${
+                className={`rounded-md border border-cad-border bg-slate-900 px-2 py-0.5 font-mono text-[0.6875rem] transition-colors duration-150 cursor-pointer hover:bg-slate-800 ${
                   Math.abs(config.wallThickness - val) < 0.01
                     ? 'border-prusa-500/60 text-prusa-400'
                     : 'text-slate-300'
