@@ -47,12 +47,23 @@ Après un changement dans `manifoldSplit.ts` : vérifier en plus que la découpe
 7. Le nom du fichier de notes de version est déduit de `APP_VERSION` (`RELEASE_NOTES_v<APP_VERSION>.md`) : en cas de bump, créer le fichier correspondant.
 8. Le `.bat` de compilation télécharge le pont WebView2 depuis NuGet : la **compilation** exige un accès internet, l'EXE produit reste hors-ligne.
 9. `windowsPackager.toAssemblyVersion()` normalise `APP_VERSION` en version d'assemblage .NET (`1.5` → `1.5.0.0`, `1.5.1` → `1.5.1.0`) : sans cela, un bump à trois composantes fait échouer `csc.exe` (CS0647).
-10. Pour compiler l'EXE sans rester bloqué sur le `pause` du `.bat`, exécuter directement le payload PowerShell :
+10. Pour compiler l'EXE sans rester bloqué sur le `pause` du `.bat`, extraire puis exécuter le payload PowerShell. Trois pièges, tous vérifiés :
+
+- le payload lit **`$env:BAT_DIR`** (`$env:BAT_DIR.TrimEnd('\')`) : sans cette variable il meurt sur « Impossible d'appeler une méthode dans une expression Null » ;
+- un `powershell -Command "…"` imbriqué voit ses `$c` / `$p` expansés par le shell appelant : extraire dans le shell courant, pas dans une commande imbriquée ;
+- `& $p` est refusé si l'`ExecutionPolicy` est restrictive : passer par `powershell -File`.
 
 ```powershell
+$env:BAT_DIR  = "<release>"                                    # obligatoire
 $env:BAT_FILE = "<release>\Creer_Bac3D_Portable.bat"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=[IO.File]::ReadAllText($env:BAT_FILE,[Text.Encoding]::UTF8); $m='#__'+'PS_START__'; $p=Join-Path $env:TEMP 'Bac3D_Compile.ps1'; [IO.File]::WriteAllText($p,$c.Substring($c.LastIndexOf($m)),[Text.Encoding]::UTF8); & $p"
+$c = [IO.File]::ReadAllText($env:BAT_FILE, [Text.Encoding]::UTF8)
+$m = '#__' + 'PS_START__'
+$p = Join-Path $env:TEMP 'Bac3D_Compile.ps1'
+[IO.File]::WriteAllText($p, $c.Substring($c.LastIndexOf($m)), [Text.Encoding]::UTF8)
+powershell -NoProfile -ExecutionPolicy Bypass -File $p
 ```
+
+Le script affiche `[SUCCES] Bac3D_Studio_v<version>.exe (…) creer avec succes` ; en cas d'échec il affiche `[ERREUR DE COMPILATION]` suivi du message .NET.
 
 11. Le SHA-256 du paquet NuGet WebView2 est **épinglé** dans `src/lib/windowsPackager.ts` (`$expectedNupkgSha256`) : toute changement de version de `Microsoft.Web.WebView2` exige de recalculer l'empreinte (télécharger le `.nupkg` et hasher le fichier), sinon le `.bat` rejette le paquet et bascule sur le mode Edge/Chrome.
 
