@@ -2,6 +2,27 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.5.6] — 2026-12-01
+
+### Interface
+- **Disposition en quatre zones** : en-tête, rail d'icônes, inspecteur à une section, scène 3D. `InspectorPanel.tsx` passe de 695 à 119 lignes ; les contrôles sont répartis dans `src/components/inspector/` (cotes épinglées, préréglages, et cinq sections : forme, parois, résine, compartiments, découpe).
+- **Bandeau de cotes épinglé** : longueur, largeur et hauteur restent visibles quelle que soit la section, avec les bascules Extérieur/Intérieur et Rectangulaire/Carré/Rond. Les préréglages passent en deux colonnes pour rester lisibles.
+- **Découpe déplacée dans le panneau** : le bandeau pleine largeur qui s'insérait entre l'en-tête et la scène est supprimé ; l'activer ne fait plus sauter la mise en page ni réduire la hauteur de la vue 3D.
+- **Dialogue de pré-vol avant export** : `ExportDialog.tsx` remplace `window.confirm`. Il liste quatre contrôles (maillage fermé, coordonnées finies, triangles dégénérés, compatibilité plateau) avec leur niveau. Un maillage non fermé **bloque** l'export ; une indisponibilité du contrôle WASM reste un simple avertissement. La confirmation de dépôt hors plateau de la découpe utilise le même dialogue.
+- **Barre d'état de 32 px** : `StatsBar.tsx` (89 lignes) cède la place à `StatusBar.tsx`. Métriques condensées, compatibilité plateau à trois niveaux — *tient* / *proche limite* (< 10 % de marge) / *dépassement* — avec marge chiffrée, et état d'enregistrement visible.
+- **Deux colonnes dès 768 px** (au lieu de 1024 px) : sur une fenêtre de 1 000 px de large, l'inspecteur restait pleine largeur et repoussait la vue 3D sous la ligne de flottaison. Mesuré : panneau 380 px, scène 561 px.
+- **Feuille basse sous 768 px** : l'inspecteur devient une feuille fixe repliable au-dessus de la barre d'état, avec le rail d'icônes à l'horizontale ; la vue 3D conserve la hauteur.
+- **Actions secondaires regroupées** : pivoter X↔Y, imprimante personnalisée et réinitialiser passent dans un menu de l'en-tête ; les quatre exports restent groupés.
+
+### Imprimantes
+- **13 modèles 2025-2026 ajoutés** (catalogue 19 → 32) : Prusa CORE One L ; Bambu P2S, H2S, H2D ; Creality Ender-3 V3 Mega, K2, K2 Pro, Ender-5 Max ; Anycubic Kobra S1 Max ; Elegoo Centauri Carbon 2 ; QIDI Plus5, Max4 ; Sovol M1D.
+- **19 modèles existants revérifiés** contre les fiches constructeur : aucune cote erronée, aucun retrait.
+- Volontairement écartés faute de donnée officielle exploitable : Creality K3 (volume non publié), Anycubic Kobra 3 V2 (sources contradictoires), Bambu H2C (annoncé sans fiche), Elegoo OrangeStorm Giga (disponibilité incertaine). Le H2D est stocké à 325×320×325 (configuration mono-buse) : en double buse, le plateau total est 350×320×325.
+
+### Documentation & outillage
+- `RELEASE_NOTES_v1.5.6.md` ajouté ; `README.md`, `AGENTS.md`, `index.html` et le changelog intégré à l'application alignés sur la version.
+- Bundle hors-ligne régénéré (`public/Bac3D_Studio_Offline.html`).
+
 ## [1.5.5] — 2026-11-29
 
 ### Maintenance

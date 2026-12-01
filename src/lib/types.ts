@@ -87,12 +87,35 @@ export interface ChangelogEntry {
   sections: readonly ChangelogSection[];
 }
 
-export const APP_VERSION = '1.5.5';
+export const APP_VERSION = '1.5.6';
 export const CONFIG_LS_SETTINGS_KEY = 'bac3d_studio_settings_v1';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.5.5', date: '2026-11-29', tag: 'Actuelle', sections: [
+    version: '1.5.6', date: '2026-12-01', tag: 'Actuelle', sections: [
+      {
+        title: 'Interface',
+        items: [
+          'Nouvelle disposition en quatre zones : en-tête, rail d’icônes, inspecteur à une section et scène 3D. Le panneau de réglages passe de 695 à 119 lignes, réparti en cinq sections (forme, parois, résine, compartiments, découpe).',
+          'Bandeau de cotes épinglé (longueur, largeur, hauteur, extérieur/intérieur, forme) toujours visible, préréglages en deux colonnes.',
+          'La découpe quitte le bandeau pleine largeur et devient une section du panneau : plus de saut de mise en page au-dessus de la scène.',
+          'Dialogue de pré-vol avant export à la place de la boîte de confirmation du navigateur : maillage, coordonnées, triangles dégénérés et plateau, avec blocage si le maillage n’est pas fermé.',
+          'Barre d’état de 32 px à la place du bandeau de statistiques : compatibilité plateau à trois niveaux (tient, proche limite, dépassement) avec marge chiffrée, et état d’enregistrement visible.',
+          'Sous 768 px, l’inspecteur devient une feuille basse repliable : la vue 3D garde l’essentiel de la hauteur.',
+          'Deux colonnes dès 768 px au lieu de 1024 px : sur un écran à 1 000 px de large, l’inspecteur ne repousse plus la vue 3D sous la fenêtre.',
+        ],
+      },
+      {
+        title: 'Imprimantes',
+        items: [
+          '13 modèles 2025-2026 ajoutés : Prusa CORE One L, Bambu P2S / H2S / H2D, Creality Ender-3 V3 Mega / K2 / K2 Pro / Ender-5 Max, Anycubic Kobra S1 Max, Elegoo Centauri Carbon 2, QIDI Plus5 / Max4, Sovol M1D.',
+          'Les 19 modèles existants sont revérifiés contre les fiches constructeur : aucune cote erronée. Catalogue à 32 modèles.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '1.5.5', date: '2026-11-29', sections: [
       {
         title: 'Maintenance',
         items: [
