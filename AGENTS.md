@@ -28,6 +28,7 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 | `npm run build` | Portable + `vite build` → `dist/` |
 | `npm run preview` | Aperçu de `dist/` |
 | `npm run clean` | Supprime `dist/` (`scripts/clean.mjs`, multiplateforme) |
+| `npm run prepare-release` | Prépare le pack `release/` (bundle, `.bat`, `LISEZMOI.txt`, notes, licence) |
 | `npm run codemap` | Régénère `codemap.md` (alias de `node scripts/generate-codemap.cjs`) |
 
 ## Vérifications

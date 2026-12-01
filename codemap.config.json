@@ -25,7 +25,7 @@
     "scripts/build-portable.mjs": "Build du bundle HTML hors-ligne (IIFE) dans `public/`.",
     "scripts/prepare-release.mjs": "Prépare la release : compile le packager, émet `.bat` + `LISEZMOI.txt`.",
     "index.html": "Coquille SPA (un seul id : `root`).",
-    "scripts/generate-codemap.cjs": "Générateur de cette carte (copie du moteur partagé `I:\\IA Apps\\.codemap`)."
+    "scripts/generate-codemap.cjs": "Générateur de cette carte (copie du moteur partagé `..\\.codemap`)."
   },
   "jumpTable": [
     { "task": "Plages de paramètres (min/max)", "file": "src/lib/types.ts", "token": "export const PARAM_LIMITS = {" },

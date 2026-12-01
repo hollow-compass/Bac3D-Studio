@@ -13,11 +13,11 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 - **Découpe** : deux pièces à clés trapézoïdales, axes X/Y, position et jeu ajustables ; exports 3MF et ZIP de STL par pièce.
 - **Exports** : `.3MF` centré sur le plateau sélectionné et `.STL` binaire.
 - **Version web installable (PWA)** : installation depuis le navigateur et fonctionnement hors ligne après la première visite (service worker, précache) ; mise à jour proposée via `Recharger` / `ignorer`, jamais imposée.
-- **Portable Windows** : exécutable autonome — **dernière version compilée** [`Bac3D_Studio_v1.5.7.exe`](./release/Bac3D_Studio_v1.5.7.exe), rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans `release/config/` ; le pack de la version courante se prépare avec `node scripts/prepare-release.mjs`.
+- **Portable Windows** : exécutable autonome — **dernière version compilée** `Bac3D_Studio_v1.5.7.exe`, rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans `release/config/` ; le pack de la version courante se prépare avec `npm run prepare-release`, puis l'EXE se compile avec `release/Creer_Bac3D_Portable.bat`. `release/` ne contient que des artefacts locaux, volontairement non versionnés.
 
 ## Utilisation rapide (Windows)
 
-Lancez [`release/Bac3D_Studio_v1.5.7.exe`](./release/Bac3D_Studio_v1.5.7.exe) (dernière version compilée) — aucune installation ni connexion internet requise.
+Lancez `release/Bac3D_Studio_v1.5.7.exe` (dernière version compilée) — aucune installation ni connexion internet requise. S'il est absent du dossier `release/` (artefacts non versionnés), régénérez le pack avec `npm run prepare-release`.
 
 ## Développement & build
 
@@ -30,6 +30,7 @@ npm run build:portable   # Génère public/Bac3D_Studio_Offline.html + la copie 
 npm run build            # Bundle hors-ligne + build de production dist/
 npm run preview          # Aperçu du build de production
 npm run clean            # Supprime dist/
+npm run prepare-release  # Prépare le pack release/ (bundle, .bat, LISEZMOI.txt, notes)
 npm run codemap          # Régénère codemap.md
 ```
 
