@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bac3D Studio : concevez des moules de coulée en résine époxy et des bacs de rangement imprimés en 3D. Exports STL et 3MF, découpe, application hors ligne.">
+  <meta name="theme-color" content="#0b0f17">
+  <title>Bac3D Studio — concevoir, vérifier, fabriquer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0b0f17;
+      --panel:#111827;
+      --card:#182132;
+      --border:#263248;
+      --accent:#FA6831;
+      --accent-hover:#ff8152;
+      --accent-pressed:#e0531e;
+      --text:#e8edf6;
+      --muted:#94a3b8;
+      --quiet:#7a8ba1;
+      --max:1160px;
+      --radius:18px;
+      --sans:ui-sans-serif,"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      --mono:ui-monospace,"Cascadia Code","Segoe UI Mono",Consolas,monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:86px}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    a:hover{color:var(--accent-hover)}
+    button,a{-webkit-tap-highlight-color:transparent}
+    :focus-visible{outline:3px solid var(--accent-hover);outline-offset:4px;border-radius:4px}
+    .skip{position:fixed;z-index:20;top:10px;left:10px;padding:10px 14px;background:var(--text);color:var(--bg);transform:translateY(-160%)}
+    .skip:focus{transform:translateY(0)}
+    .wrap{width:min(calc(100% - 40px),var(--max));margin-inline:auto}
+    .topbar{position:sticky;z-index:10;top:0;background:rgba(11,15,23,.9);border-bottom:1px solid rgba(38,50,72,.8);backdrop-filter:blur(16px)}
+    .topbar-inner{min-height:66px;display:flex;align-items:center;gap:22px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.035em;white-space:nowrap}
+    .brand-mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(250,104,49,.55);border-radius:9px;color:var(--accent);background:rgba(250,104,49,.08)}
+    .version{font:600 11px/1 var(--mono);letter-spacing:.02em;color:#ffb193;border:1px solid rgba(250,104,49,.3);background:rgba(250,104,49,.08);padding:6px 7px;border-radius:999px}
+    .nav{display:flex;align-items:center;gap:21px;margin-left:auto;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+    .nav::-webkit-scrollbar{display:none}
+    .nav a{font-size:12px;color:var(--muted);transition:color .18s ease}
+    .nav a:hover,.nav a:focus-visible{color:var(--text)}
+    .nav-cta{flex:none;padding:9px 13px;border:1px solid var(--border);border-radius:9px;font-size:12px;font-weight:650}
+    .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--border);background-color:var(--bg);background-image:linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);background-size:24px 24px}
+    .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 75% 45%,rgba(250,104,49,.12),transparent 42%),linear-gradient(90deg,var(--bg) 0%,rgba(11,15,23,.94) 45%,rgba(11,15,23,.44) 100%);pointer-events:none}
+    .hero-grid{position:relative;display:grid;grid-template-columns:1fr .85fr;align-items:center;gap:36px;padding-block:clamp(72px,11vw,142px) clamp(74px,10vw,128px)}
+    .eyebrow{display:flex;align-items:center;gap:10px;color:#ff9a71;font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.13em}
+    .eyebrow::before{content:"";width:24px;height:1px;background:var(--accent)}
+    h1,h2,h3,p{margin-top:0}
+    h1{max-width:680px;margin:20px 0 20px;font-size:clamp(42px,6.6vw,78px);line-height:.99;letter-spacing:-.065em;font-weight:740}
+    h1 span{color:var(--accent)}
+    .hero-lead{max-width:600px;margin:0 0 14px;color:var(--text);font-size:clamp(18px,2.2vw,22px);line-height:1.45;letter-spacing:-.025em}
+    .hero-copy{max-width:560px;margin:0;color:var(--muted);font-size:15px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 20px}
+    .button{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:46px;padding:11px 17px;border-radius:10px;font-size:14px;font-weight:700;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+    .button:hover{transform:translateY(-2px)}
+    .button-primary{background:var(--accent);color:#17100d;box-shadow:0 8px 26px rgba(250,104,49,.16)}
+    .button-primary:hover{background:var(--accent-hover);color:#17100d}
+    .button-primary:active{background:var(--accent-pressed)}
+    .button-secondary{background:rgba(17,24,39,.7);border:1px solid var(--border);color:var(--text)}
+    .button-secondary:hover{background:var(--card);border-color:#40516d;color:var(--text)}
+    .reassurance{display:flex;flex-wrap:wrap;gap:9px 19px;color:var(--muted);font-size:12px}
+    .reassurance span{display:inline-flex;align-items:center;gap:7px}
+    .reassurance span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}
+    .hero-art{position:relative;min-width:0}
+    .art-frame{position:relative;padding:16px;border:1px solid rgba(148,163,184,.17);border-radius:22px;background:linear-gradient(145deg,rgba(24,33,50,.84),rgba(17,24,39,.64));box-shadow:0 28px 80px rgba(0,0,0,.32)}
+    .art-frame::before{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(250,104,49,.15);pointer-events:none}
+    .art-topline{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;color:var(--muted);font:10px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+    .art-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:7px;box-shadow:0 0 12px rgba(250,104,49,.7)}
+    svg{display:block;max-width:100%}
+    .hero-svg{width:100%;height:auto}
+    .section{padding-block:clamp(68px,9vw,108px);border-bottom:1px solid var(--border)}
+    .section-head{max-width:720px;margin-bottom:38px}
+    .kicker{margin:0 0 12px;color:var(--accent);font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+    h2{margin-bottom:13px;font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.05em}
+    .section-intro{max-width:66ch;margin:0;color:var(--muted);font-size:16px}
+    .use-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .use-card{position:relative;overflow:hidden;min-height:245px;padding:26px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(145deg,#172132,var(--panel));transition:transform .2s ease,border-color .2s ease}
+    .use-card:hover,.feature:hover{transform:translateY(-3px);border-color:#40516d}
+    .use-index{position:absolute;right:24px;top:16px;color:#7a8ba1;font:12px var(--mono)}
+    .use-symbol{display:grid;place-items:center;width:44px;height:44px;margin-bottom:25px;border:1px solid rgba(250,104,49,.28);border-radius:13px;color:var(--accent);background:rgba(250,104,49,.08)}
+    .use-card h3,.feature h3{margin:0 0 8px;font-size:18px;line-height:1.25;letter-spacing:-.025em}
+    .use-card p{max-width:44ch;margin:0;color:var(--muted);font-size:14px}
+    .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .feature{min-width:0;padding:21px;border:1px solid var(--border);border-radius:15px;background:var(--panel);transition:transform .2s ease,border-color .2s ease}
+    .feature-icon{width:29px;height:29px;margin-bottom:17px;color:var(--accent)}
+    .feature h3{font-size:15px}
+    .feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+    .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+    .step{position:relative;padding:4px 22px 0 0}
+    .step:not(:last-child)::after{position:absolute;content:"";left:44px;right:14px;top:17px;height:1px;background:linear-gradient(90deg,var(--border),rgba(38,50,72,.15))}
+    .step-number{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;margin-bottom:19px;border:1px solid rgba(250,104,49,.42);border-radius:50%;background:var(--bg);color:var(--accent);font:12px var(--mono)}
+    .step h3{margin-bottom:7px;font-size:15px}
+    .step p{max-width:25ch;margin:0;color:var(--muted);font-size:13px}
+    .split-layout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:34px}
+    .diagram{padding:18px;border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(150deg,#141e2d,#101723)}
+    .diagram-caption{display:flex;justify-content:space-between;gap:12px;margin:13px 2px 0;color:var(--muted);font-size:11px}
+    .diagram-caption code{color:#ffb193;font:11px var(--mono)}
+    .split-copy h2{margin-bottom:15px}
+    .split-copy>p{color:var(--muted)}
+    .check-list{display:grid;gap:12px;margin:22px 0 0;padding:0;list-style:none}
+    .check-list li{display:flex;align-items:flex-start;gap:11px;color:var(--muted);font-size:14px}
+    .check-list li::before{content:"";flex:none;width:7px;height:7px;margin-top:8px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+    .check-list strong{color:var(--text);font-weight:650}
+    .offline-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .offline-card{display:flex;flex-direction:column;min-width:0;padding:25px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel)}
+    .offline-label{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:#ff9a71;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+    .offline-card h3{margin:0 0 8px;font-size:21px;letter-spacing:-.03em}
+    .offline-card>p{margin:0 0 18px;color:var(--muted);font-size:14px}
+    .specs{display:grid;gap:0;margin:auto 0 0}
+    .specs div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--border);font-size:12px}
+    .specs dt{color:var(--muted)}
+    .specs dd{margin:0;text-align:right;color:var(--text);font-weight:600}
+    .tech-table{width:100%;border-collapse:collapse;text-align:left}
+    .tech-table th,.tech-table td{padding:14px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+    .tech-table th{width:29%;color:var(--muted);font-size:12px;font-weight:550}
+    .tech-table td{font-size:14px}
+    .tech-table code{color:#ffb193;font:12px var(--mono)}
+    .license-box{display:grid;grid-template-columns:.75fr 1.25fr;gap:30px;padding:clamp(24px,5vw,42px);border:1px solid rgba(250,104,49,.22);border-radius:var(--radius);background:radial-gradient(ellipse at 0% 0%,rgba(250,104,49,.09),transparent 50%),var(--panel)}
+    .license-mark{display:flex;align-items:center;gap:14px}
+    .license-mark strong{font:650 clamp(32px,5vw,54px)/1 var(--mono);letter-spacing:-.08em}
+    .license-mark span{display:block;color:var(--muted);font-size:12px}
+    .license-copy{color:var(--muted);font-size:14px}
+    .license-copy p:last-child{margin-bottom:0}
+    .license-copy strong{color:var(--text)}
+    footer{padding:34px 0 40px}
+    .footer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:28px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+    .footer-brand p{max-width:38ch;margin:10px 0 0;color:var(--muted);font-size:12px}
+    .footer-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px 19px;max-width:540px}
+    .footer-links a{color:var(--muted);font-size:12px}
+    .footer-links a:hover{color:var(--text)}
+    .footer-bottom{display:flex;justify-content:space-between;gap:20px;padding-top:17px;color:var(--quiet);font-size:11px}
+    .mono{font-family:var(--mono)}
+    @media(max-width:1020px){
+      .topbar-inner{gap:14px}.nav{gap:14px}.nav a{font-size:11px}
+      .hero-grid{grid-template-columns:1.05fr .8fr;gap:22px}
+      .feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:767px){
+      html{scroll-padding-top:76px}
+      .wrap{width:min(calc(100% - 32px),var(--max))}
+      .topbar-inner{min-height:62px;flex-wrap:wrap;gap:0}
+      .brand{font-size:14px}
+      .nav{order:3;flex:0 0 100%;width:100%;margin:0;padding:0 0 10px;gap:19px}
+      .nav-cta{margin-left:auto;padding:8px 10px;font-size:11px}
+      .hero-grid{grid-template-columns:1fr;padding-block:68px 62px}
+      .hero-art{max-width:530px;margin-inline:auto}
+      h1{font-size:clamp(42px,11vw,66px)}
+      .use-grid,.offline-grid{grid-template-columns:1fr}
+      .use-card{min-height:210px}
+      .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 8px}
+      .step:nth-child(2)::after{display:none}
+      .split-layout{grid-template-columns:1fr;gap:30px}
+      .license-box{grid-template-columns:1fr;gap:20px}
+      .footer-top{flex-direction:column}
+      .footer-links{justify-content:flex-start}
+    }
+    @media(max-width:430px){
+      .feature-grid{grid-template-columns:1fr}
+      .feature{display:grid;grid-template-columns:36px 1fr;column-gap:13px;padding:17px}
+      .feature-icon{grid-row:span 2;width:27px;height:27px;margin:1px 0 0}
+      .feature h3{margin:0 0 4px}
+      .feature p{grid-column:2}
+      .steps{gap:24px 4px}
+      .step{padding-right:10px}
+      .step:not(:last-child)::after{right:4px}
+      .step:nth-child(2)::after{display:none}
+      .diagram{padding:10px}
+      .diagram-caption{font-size:10px}
+      .tech-table th,.tech-table td{padding:11px 6px}
+      .tech-table th{width:34%;font-size:11px}
+      .tech-table td{font-size:12px}
+      .footer-bottom{flex-direction:column;gap:5px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+    }
+    @media print{
+      :root{color-scheme:light}
+      body{background:#fff;color:#111}
+      .topbar,.actions,.skip{display:none!important}
+      .hero,.section,.use-card,.feature,.offline-card,.diagram,.license-box{background:#fff!important;color:#111;border-color:#aaa}
+      .hero::before{display:none}
+      .hero-art{display:none}
+      .hero-grid{display:block;padding:36px 0}
+      .section{padding-block:28px}
+      h1 span,.kicker,.check-list li::before{color:#111}
+      .section-intro,.use-card p,.feature p,.step p,.split-copy>p,.check-list li,.offline-card>p,.specs dt,.license-copy,.footer-brand p,.footer-links a,.footer-bottom{color:#333}
+      .feature,.use-card,.offline-card{break-inside:avoid}
+      a{text-decoration:none}
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#presentation">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m4.5 7.7 7.5 3.4 7.5-3.4M12 11.2V20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </span>
+        Bac3D Studio <span class="version">v1.5.7</span>
+      </a>
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="#presentation">Présentation</a><a href="#fonctionnalites">Fonctionnalités</a><a href="#decoupe">Découpe</a><a href="#hors-ligne">Hors-ligne</a><a href="#technique">Technique</a><a href="#licence">Licence</a>
+      </nav>
+      <a class="nav-cta" href="./application.html">Ouvrir l’application <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="hero" id="presentation" aria-labelledby="titre-principal">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Conception paramétrique · fabrication à la demande</p>
+          <h1 id="titre-principal">Du modèle à la matière<span>.</span></h1>
+          <p class="hero-lead">Dessinez le bac qu’il vous faut. Vérifiez-le. Fabriquez-le.</p>
+          <p class="hero-copy">Bac3D Studio est un générateur paramétrique 3D pour créer des moules de coulée en résine époxy ou des bacs de rangement adaptés au plateau de votre imprimante.</p>
+          <div class="actions">
+            <a class="button button-primary" href="./application.html">Ouvrir l’application <span aria-hidden="true">↗</span></a>
+            <!-- TODO: remplacer <compte>/<repo> quand le dépôt distant existe -->
+            <a class="button button-secondary" href="https://github.com/<compte>/<repo>/releases/latest">Télécharger l’EXE <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="reassurance" aria-label="Informations produit"><span>Licence MIT</span><span>Fonctionne hors ligne</span><span>Portable sous Windows</span></div>
+        </div>
+        <div class="hero-art">
+          <div class="art-frame">
+            <div class="art-topline"><span><i class="art-dot"></i>Géométrie paramétrique</span><span>mm · coupe</span></div>
+            <svg class="hero-svg" viewBox="0 0 520 370" role="img" aria-labelledby="hero-svg-title hero-svg-desc">
+              <title id="hero-svg-title">Schéma d’un bac en coupe</title>
+              <desc id="hero-svg-desc">Illustration schématique d’un bac avec paroi inclinée, congé au fond et cotes de construction.</desc>
+              <defs>
+                <linearGradient id="hero-fill" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#FA6831" stop-opacity=".17"/><stop offset="1" stop-color="#FA6831" stop-opacity=".025"/></linearGradient>
+                <pattern id="hero-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#64748b" opacity=".3"/></pattern>
+              </defs>
+              <rect x="17" y="20" width="486" height="322" rx="12" fill="url(#hero-dots)" opacity=".55"/>
+              <path d="M120 82H400L369 285Q365 307 342 307H178Q155 307 151 285L120 82Z" fill="url(#hero-fill)" stroke="#FA6831" stroke-width="2"/>
+              <path d="M120 82h280M137 99h246" fill="none" stroke="#FA6831" stroke-width="1.5" opacity=".8"/>
+              <path d="M137 99 151 285C155 295 165 300 178 300H342C355 300 365 295 369 285L383 99" fill="none" stroke="#ffb193" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M102 82v205m-6-199 6-6 6 6m-12 193 6 6 6-6" fill="none" stroke="#8fa0b8" stroke-width="1.2"/>
+              <path d="M120 63h280m-274-6-6 6 6 6m268-12 6 6-6 6" fill="none" stroke="#8fa0b8" stroke-width="1.2"/>
+              <path d="M139 104 151 285" fill="none" stroke="#FA6831" stroke-width="1.5" stroke-dasharray="4 5"/>
+              <text x="164" y="178" fill="#ffb193" font-family="ui-monospace,monospace" font-size="9" letter-spacing="1">DÉPOUILLE</text>
+              <path d="M178 319v13m164-13v13m-164-5h164" fill="none" stroke="#64748b" stroke-width="1"/>
+              <path d="M196 102h128" stroke="#263248" stroke-width="1"/>
+              <path d="M196 102v9m128-9v9" stroke="#263248" stroke-width="1"/>
+            </svg>
+            <div class="art-topline"><span>Paroi gauche · dépouille · congé intérieur</span><span>01 / 03</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="usages" aria-labelledby="titre-usages">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Un outil, deux usages</p>
+          <h2 id="titre-usages">Conçu autour de votre projet.</h2>
+          <p class="section-intro">Choisissez une forme, ajustez ses dimensions et produisez un modèle prêt à rejoindre votre atelier.</p>
+        </div>
+        <div class="use-grid">
+          <article class="use-card">
+            <span class="use-index" aria-hidden="true">01 / COULÉE</span>
+            <span class="use-symbol" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 6h14l-1.4 12H6.4L5 6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 10c1.2-1 2.5 1 4 0s2.7 1 4.5 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 4h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <h3>Moules de coulée en résine époxy</h3>
+            <p>Créez des moules paramétriques pour vos coulées en résine époxy (coulis à moulage) et estimez le volume de résine utile avant de couler.</p>
+          </article>
+          <article class="use-card">
+            <span class="use-index" aria-hidden="true">02 / RANGEMENT</span>
+            <span class="use-symbol" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 8.5 12 5l8 3.5v10L12 22l-8-3.5v-10Z" transform="translate(0 -1)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4.5 8.7 12 12l7.5-3.3M12 12v8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.7v6m8-6v6" stroke="currentColor" stroke-width="1.2"/></svg></span>
+            <h3>Bacs de rangement imprimés en 3D</h3>
+            <p>Dimensionnez un bac pour le plateau d’une imprimante choisie, puis organisez l’intérieur avec des compartiments et des cloisons réglables.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="fonctionnalites" aria-labelledby="titre-fonctionnalites">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Outils de conception</p>
+          <h2 id="titre-fonctionnalites">Les détails, déjà prévus.</h2>
+          <p class="section-intro">Des réglages de forme au contrôle avant export, chaque étape aide à préparer un objet exploitable.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="4" y="6" width="20" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 10h10v8H9z" stroke="currentColor" stroke-width="1.5"/><path d="M14 3v3m0 16v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <h3>Formes et dimensions</h3><p>Rectangulaire, carré ou rond. Choisissez des cotes extérieures ou intérieures, le rayon des coins et l’angle de dépouille.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 21 21 5M8 22l14-14M4 18l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M14 7a10 10 0 0 1 7 7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3"/></svg>
+            <h3>Finitions paramétriques</h3><p>Ajoutez un rebord supérieur, un chanfrein de première couche et un congé intérieur au fond de 0 à 10 mm.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 22V7l8-3 8 3v15H6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m6 11 8 3 8-3M14 14v8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 20h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <h3>Bec et pied empilable</h3><p>Un bec verseur lissé pour le mode rond et un pied empilable à 45° conçu sans supports.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect x="4" y="5" width="20" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M14 5v18M4 14h10m0-4h10m-10 9h10" stroke="currentColor" stroke-width="1.5"/></svg>
+            <h3>Compartiments internes</h3><p>Organisez l’espace avec des cloisons et réglez leur hauteur entre 25 et 100 %.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 3v22M5 8h18M7 8l-4 8h8L7 8Zm14 0-4 8h8l-4-8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 22h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <h3>Calculateur de résine</h3><p>Capacité utile en mL calculée par intégration adaptative, avec niveau de coulée réglable de 10 à 100 %.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 8h20v14H4z" stroke="currentColor" stroke-width="1.5"/><path d="M8 8V5h12v3M8 18h12M11 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="14" cy="18" r="2" fill="var(--panel)" stroke="currentColor" stroke-width="1.5"/></svg>
+            <h3>32 imprimantes au catalogue</h3><p>7 fabricants : Prusa, Bambu Lab, Creality, Anycubic, Elegoo, QIDI et Sovol, dont 13 modèles ajoutés pour 2025–2026. Ajoutez aussi vos modèles personnalisés persistants.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 19 14 5l9 14H5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 19v4h12v-4M14 10v5m0 2v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="14" cy="17" r=".7" fill="currentColor"/></svg>
+            <h3>Contrôle avant export</h3><p>4 vérifications : maillage fermé, coordonnées finies, triangles dégénérés et plateau — tient, proche de la limite (&lt; 10 % de marge) ou dépassement. Un maillage ouvert bloque l’export.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 5h16v18H6z" stroke="currentColor" stroke-width="1.5"/><path d="M10 9h8m-8 5h3m5 0h-2m-6 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m14 13-1 2h2l-1 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>Scène 3D interactive</h3><p>Visualisez plateau et limites XYZ, changez de vue Iso/Dessus/Face/Côté, et activez transparence, filaire ou cotation 3D.</p>
+          </article>
+          <article class="feature">
+            <svg class="feature-icon" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M7 4h14v20H7z" stroke="currentColor" stroke-width="1.5"/><path d="M10 9h8m-8 4h8m-8 4h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m16 20 2 2 4-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>Exports prêts à l’emploi</h3><p>Exportez en STL binaire ou 3MF. Le contrôle de maillage fermé bloque l’export si le maillage est ouvert.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="titre-etapes">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Du réglage à l’atelier</p>
+          <h2 id="titre-etapes">Quatre étapes, sans détour.</h2>
+        </div>
+        <div class="steps">
+          <article class="step"><span class="step-number">01</span><h3>Paramétrer les cotes</h3><p>Choisissez la forme, les dimensions et les finitions.</p></article>
+          <article class="step"><span class="step-number">02</span><h3>Contrôler le modèle</h3><p>Vérifiez le maillage et l’ajustement au plateau.</p></article>
+          <article class="step"><span class="step-number">03</span><h3>Exporter</h3><p>Téléchargez un fichier STL binaire ou 3MF.</p></article>
+          <article class="step"><span class="step-number">04</span><h3>Fabriquer</h3><p>Imprimez le bac, ou utilisez le moule pour couler.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="decoupe" aria-labelledby="titre-decoupe">
+      <div class="wrap split-layout">
+        <div class="diagram">
+          <svg viewBox="0 0 620 390" role="img" aria-labelledby="split-svg-title split-svg-desc">
+            <title id="split-svg-title">Vue de dessus d’un bac découpé en deux pièces à clés</title>
+            <desc id="split-svg-desc">Schéma illustrant un plan de coupe traversant le bac et des clés trapézoïdales mâles et femelles de part et d’autre.</desc>
+            <defs>
+              <pattern id="split-grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#263248" stroke-width=".7"/></pattern>
+              <linearGradient id="piece-a" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#FA6831" stop-opacity=".2"/><stop offset="1" stop-color="#FA6831" stop-opacity=".04"/></linearGradient>
+              <linearGradient id="piece-b" x1="0" x2="1"><stop stop-color="#6f829e" stop-opacity=".19"/><stop offset="1" stop-color="#6f829e" stop-opacity=".06"/></linearGradient>
+            </defs>
+            <rect x="12" y="12" width="596" height="366" rx="12" fill="url(#split-grid)"/>
+            <rect x="117" y="83" width="386" height="222" rx="30" fill="#111827" stroke="#697990" stroke-width="2"/>
+            <path d="M130 96h180v196H130a0 0 0 0 1 0 0V96Z" fill="url(#piece-a)"/>
+            <path d="M310 96h180a17 17 0 0 1 0 0v180a16 16 0 0 1-17 16H310V96Z" fill="url(#piece-b)"/>
+            <path d="M310 83v222" stroke="#FA6831" stroke-width="2" stroke-dasharray="7 7"/>
+            <path d="M310 133h25l7 10-7 10h-25M310 208h25l7 10-7 10h-25" fill="#FA6831" fill-opacity=".72" stroke="#ffb193" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M310 167h-24l-7 10 7 10h24M310 255h-24l-7 10 7 10h24" fill="#111827" stroke="#8fa0b8" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M117 65h386M117 59v12m386-12v12" stroke="#697990" stroke-width="1"/>
+            <path d="M95 83v222m-6-216 6-6 6 6m-12 210 6 6 6-6" stroke="#697990" stroke-width="1"/>
+            <circle cx="310" cy="83" r="4" fill="#FA6831"/><circle cx="310" cy="305" r="4" fill="#FA6831"/>
+          </svg>
+          <div class="diagram-caption"><span>Schéma de principe · vue de dessus</span><code>PLAN X / Y</code></div>
+        </div>
+        <div class="split-copy">
+          <p class="kicker">Assemblage ajustable</p>
+          <h2 id="titre-decoupe">Une grande pièce ne tient pas ? Découpez-la.</h2>
+          <p>Divisez le bac en deux pièces le long de l’axe X ou Y. Des clés trapézoïdales mâles et femelles facilitent leur assemblage ; ajustez leur position et leur jeu.</p>
+          <ul class="check-list">
+            <li><span><strong>Jeu réglable de 0,1 à 0,5 mm</strong> entre les clés et leur logement.</span></li>
+            <li><span>Export des deux pièces en <strong>3MF</strong> ou en <strong>ZIP de STL</strong>.</span></li>
+            <li><span>Une clé est omise si son ancrage dans la paroi est inférieur à <strong>0,4 mm</strong>.</span></li>
+            <li><span>La clé mâle recouvre sa pièce de <strong>0,2 mm</strong> pour assurer son raccordement.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="hors-ligne" aria-labelledby="titre-hors-ligne">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">À vous de choisir</p>
+          <h2 id="titre-hors-ligne">Votre outil, même sans réseau.</h2>
+          <p class="section-intro">Deux distributions autonomes : une page HTML prête à ouvrir, ou une application Windows portable.</p>
+        </div>
+        <div class="offline-grid">
+          <article class="offline-card">
+            <p class="offline-label"><span aria-hidden="true">01</span> Fichier autonome</p>
+            <h3>HTML hors ligne</h3>
+            <p>Un seul fichier HTML regroupe l’application et ses ressources. Ouvrez-le localement et travaillez sans connexion internet.</p>
+            <dl class="specs">
+              <div><dt>Format</dt><dd>Bac3D_Studio_Offline.html</dd></div>
+              <div><dt>Taille</dt><dd>2,3 Mo</dd></div>
+              <div><dt>Installation</dt><dd>Aucune</dd></div>
+            </dl>
+          </article>
+          <article class="offline-card">
+            <p class="offline-label"><span aria-hidden="true">02</span> Windows portable</p>
+            <h3>EXE via WebView2</h3>
+            <p>Une application portable sous Windows, avec sauvegarde automatique de vos réglages. Aucun installateur applicatif requis.</p>
+            <dl class="specs">
+              <div><dt>Windows</dt><dd>WebView2, hors ligne</dd></div>
+              <div><dt>Affichage</dt><dd>Per-Monitor DPI v2</dd></div>
+              <div><dt>Réglages</dt><dd><code>release/config/</code></dd></div>
+            </dl>
+          </article>
+        </div>
+        <p class="section-intro" style="margin-top:16px;font-size:13px">La PWA est installable ; environ 964 Ko sont précachés. Une mise à jour est proposée, jamais imposée.</p>
+      </div>
+    </section>
+
+    <section class="section" id="technique" aria-labelledby="titre-technique">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Sous le capot</p>
+          <h2 id="titre-technique">Une pile moderne, au service de la géométrie.</h2>
+        </div>
+        <table class="tech-table">
+          <tbody>
+            <tr><th scope="row">Interface</th><td>React <code>19</code> · TypeScript <code>7</code></td></tr>
+            <tr><th scope="row">Build</th><td>Vite <code>8</code> · Tailwind CSS <code>4</code></td></tr>
+            <tr><th scope="row">Scène 3D</th><td>three.js</td></tr>
+            <tr><th scope="row">Maillage</th><td>manifold-3d · contrôle de maillage via WebAssembly (WASM)</td></tr>
+            <tr><th scope="row">Distribution web</th><td>PWA · fichier HTML autonome hors ligne</td></tr>
+            <tr><th scope="row">Formats d’export</th><td>STL binaire · 3MF</td></tr>
+            <tr><th scope="row">Interface v1.5.7</th><td>En-tête, rail d’icônes, inspecteur à une section et scène 3D · bandeau de cotes épinglé · deux colonnes dès 768 px, feuille basse sous 768 px · barre d’état de 32 px</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="licence" aria-labelledby="titre-licence">
+      <div class="wrap">
+        <div class="license-box">
+          <div class="license-mark"><strong>MIT</strong><span>Logiciel libre<br>© Hollow Compass</span></div>
+          <div class="license-copy">
+            <h2 id="titre-licence">Libre d’usage, libre de fabriquer.</h2>
+            <p>Le code de Bac3D Studio est publié sous licence MIT : vous pouvez l’utiliser, le modifier et le redistribuer dans les conditions de cette licence.</p>
+            <p><strong>Les objets que vous générez vous appartiennent.</strong> Les fichiers STL et 3MF, ainsi que les objets imprimés ou coulés à partir de ces fichiers, appartiennent à l’utilisateur.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="#presentation"><span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m4.5 7.7 7.5 3.4 7.5-3.4M12 11.2V20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </span>Bac3D Studio</a>
+          <p>Concevoir, vérifier et fabriquer — version 1.5.7 par Hollow Compass.</p>
+        </div>
+        <nav class="footer-links" aria-label="Documentation et projet">
+          <a href="https://github.com/<compte>/<repo>/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/<compte>/<repo>/blob/main/RELEASE_NOTES_v1.5.7.md">Notes v1.5.7</a>
+          <a href="https://github.com/<compte>/<repo>/blob/main/THIRD_PARTY.md">Dépendances tierces</a>
+          <a href="https://github.com/<compte>/<repo>/blob/main/LICENSE">Licence</a>
+          <a href="https://github.com/<compte>/<repo>/blob/main/AGENTS.md">AGENTS.md</a>
+          <a href="https://github.com/<compte>/<repo>/blob/main/README.md">README</a>
+        </nav>
+      </div>
+      <div class="footer-bottom"><span>© Hollow Compass · Bac3D Studio v1.5.7 · Licence MIT</span><span>Page statique, aucune donnée collectée.</span></div>
+    </div>
+  </footer>
+</body>
+</html>
