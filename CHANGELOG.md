@@ -2,6 +2,15 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.5.7] — 2026-12-01
+
+### Lisibilité
+- **Tailles de texte en `rem`** : les 43 tailles encore figées en pixels (`text-[8px]` … `text-[11px]`) suivent désormais la taille de base de la page au lieu d'être absolues.
+- **Plancher typographique relevé d'un cran**, partout et quelle que soit la taille d'écran : 8 → 9 px, 9 → 10, 10 → 11, 10,5 → 11,5, 11 → 12. Les libellés de section passent de 10 à 11 px, même sur un écran classique.
+- **Grands écrans** : la base grandit par paliers — 18 px dès 1 920 px de large, 20 px dès 2 560, 22 px dès 3 200. En 4K à 150 % de mise à l'échelle, un libellé qui mesurait 10 px en mesure 13,75 ; à 100 %, 15,1.
+- **Panneau proportionnel** : `380 px` à 1 000 px de large, `477` en 1 920, `530` en 2 560, `583` en 3 840 — exprimé en `rem`, il suit la même échelle que le texte. La pastille de compatibilité plateau est traitée de la même façon.
+- Bundle hors-ligne et EXE régénérés ; mesures faites sur le bundle livré, pas sur le serveur de développement.
+
 ## [1.5.6] — 2026-12-01
 
 ### Interface
@@ -13,7 +22,6 @@ Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fi
 - **Deux colonnes dès 768 px** (au lieu de 1024 px) : sur une fenêtre de 1 000 px de large, l'inspecteur restait pleine largeur et repoussait la vue 3D sous la ligne de flottaison. Mesuré : panneau 380 px, scène 561 px.
 - **Feuille basse sous 768 px** : l'inspecteur devient une feuille fixe repliable au-dessus de la barre d'état, avec le rail d'icônes à l'horizontale ; la vue 3D conserve la hauteur.
 - **Actions secondaires regroupées** : pivoter X↔Y, imprimante personnalisée et réinitialiser passent dans un menu de l'en-tête ; les quatre exports restent groupés.
-- **Écrans très larges** : les tailles de texte passent de `px` absolus à `rem`, le petit texte est relevé d'un cran (8→9, 9→10, 10→11, 10,5→11,5, 11→12 px) et la racine grandit par paliers (18 px ≥ 1920, 20 px ≥ 2560, 22 px ≥ 3200) : en 4K, l'interface entière suit au lieu de rester en 10 px. Le panneau de réglages passe de 380 px à 477 / 530 / 583 px pour garder ses proportions. Rien ne change à 1 000 px.
 
 ### Imprimantes
 - **13 modèles 2025-2026 ajoutés** (catalogue 19 → 32) : Prusa CORE One L ; Bambu P2S, H2S, H2D ; Creality Ender-3 V3 Mega, K2, K2 Pro, Ender-5 Max ; Anycubic Kobra S1 Max ; Elegoo Centauri Carbon 2 ; QIDI Plus5, Max4 ; Sovol M1D.
