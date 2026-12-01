@@ -94,7 +94,7 @@ export function InspectorPanel({
         aria-label={sheetOpen ? 'Replier les réglages' : 'Déplier les réglages'}
         className="hidden max-md:flex h-6 w-full shrink-0 cursor-pointer items-center justify-between border-b border-cad-border/60 px-3"
       >
-        <span className="text-[0.625rem] uppercase tracking-wide text-slate-400">{SECTION_LABELS[section]}</span>
+        <span className="text-[0.6875rem] uppercase tracking-wide text-slate-400">{SECTION_LABELS[section]}</span>
         {sheetOpen ? (
           <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
         ) : (

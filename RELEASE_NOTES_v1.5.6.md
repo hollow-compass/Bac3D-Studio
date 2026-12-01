@@ -29,16 +29,16 @@ La barre d'état distingue *tient sur le plateau*, *proche limite* (moins de 10 
 
 ## Grands écrans
 
-Les tailles de texte ne sont plus figées en pixels : elles suivent désormais la largeur de la fenêtre.
+Les tailles de texte ne sont plus figées en pixels : elles suivent désormais la largeur de la fenêtre, et le petit texte a été relevé d'un cran partout (8 → 9 px, 9 → 10, 10 → 11, 11 → 12).
 
-| Largeur | Taille de base | Panneau |
-| --- | --- | --- |
-| jusqu'à 1 919 px | 16 px | 380 px |
-| 1 920 px et plus | 17 px | 404 px |
-| 2 560 px et plus | 18 px | 477 px |
-| 3 200 px et plus | 20 px | 530 px |
+| Largeur | Taille de base | Panneau | Libellé 10 px d'origine |
+| --- | --- | --- | --- |
+| jusqu'à 1 919 px | 16 px | 380 px | 11 px |
+| 1 920 px et plus | 18 px | 477 px | 12,4 px |
+| 2 560 px et plus | 20 px | 530 px | 13,75 px |
+| 3 200 px et plus | 22 px | 583 px | 15,1 px |
 
-Sur un écran 4K à 100 %, le texte des libellés passe ainsi de 10 à 12,5 px et celui des boutons de 12 à 15 px. En 4K à 150 % de mise à l'échelle, le palier 2 560 px s'applique et reste confortable.
+Sur un écran 4K à 100 %, les libellés passent ainsi de 10 à 15,1 px et le texte des boutons de 12 à 16,5 px. En 4K à 150 % de mise à l'échelle, le palier 2 560 px s'applique (13,75 px) ; à 200 %, le palier 1 920 px (12,4 px).
 
 ## Catalogue d'imprimantes
 

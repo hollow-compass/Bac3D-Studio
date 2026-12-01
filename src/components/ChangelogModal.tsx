@@ -36,7 +36,7 @@ export function ChangelogModal({ open, onClose }: ChangelogModalProps) {
             <h2 id="changelog-modal-title" className="text-sm font-bold text-white">
               Changelog — Bac3D Studio
             </h2>
-            <span className="text-[0.6875rem] font-mono px-2 py-0.5 rounded-md bg-prusa-500/15 border border-prusa-500/35 text-prusa-400">
+            <span className="text-[0.75rem] font-mono px-2 py-0.5 rounded-md bg-prusa-500/15 border border-prusa-500/35 text-prusa-400">
               v{APP_VERSION}
             </span>
           </div>
@@ -60,18 +60,18 @@ export function ChangelogModal({ open, onClose }: ChangelogModalProps) {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-mono font-bold text-white">v{entry.version}</span>
                   {entry.tag && (
-                    <span className="text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                    <span className="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
                       {entry.tag}
                     </span>
                   )}
                 </div>
-                <span className="text-[0.6875rem] font-mono text-slate-400">{entry.date}</span>
+                <span className="text-[0.75rem] font-mono text-slate-400">{entry.date}</span>
               </div>
 
               <div className="space-y-3">
                 {entry.sections.map((sec) => (
                   <div key={sec.title} className="space-y-1.5">
-                    <h3 className="text-[0.6875rem] font-semibold tracking-wide text-sky-300">
+                    <h3 className="text-[0.75rem] font-semibold tracking-wide text-sky-300">
                       {sec.title}
                     </h3>
                     <ul className="space-y-1.5 text-xs leading-relaxed text-slate-300">
@@ -90,7 +90,7 @@ export function ChangelogModal({ open, onClose }: ChangelogModalProps) {
         </div>
 
         <div className="flex items-center justify-between px-5 py-3 border-t border-cad-border bg-cad-card/50">
-          <span className="text-[0.6875rem] font-mono text-slate-400">
+          <span className="text-[0.75rem] font-mono text-slate-400">
             Également disponible dans CHANGELOG.md
           </span>
           <button

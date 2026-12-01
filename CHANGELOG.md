@@ -13,7 +13,7 @@ Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fi
 - **Deux colonnes dès 768 px** (au lieu de 1024 px) : sur une fenêtre de 1 000 px de large, l'inspecteur restait pleine largeur et repoussait la vue 3D sous la ligne de flottaison. Mesuré : panneau 380 px, scène 561 px.
 - **Feuille basse sous 768 px** : l'inspecteur devient une feuille fixe repliable au-dessus de la barre d'état, avec le rail d'icônes à l'horizontale ; la vue 3D conserve la hauteur.
 - **Actions secondaires regroupées** : pivoter X↔Y, imprimante personnalisée et réinitialiser passent dans un menu de l'en-tête ; les quatre exports restent groupés.
-- **Écrans très larges** : les tailles de texte passent de `px` absolus à `rem`, et la racine grandit par paliers (17 px ≥ 1920, 18 px ≥ 2560, 20 px ≥ 3200) : en 4K, l'interface entière suit au lieu de rester en 10 px. Le panneau de réglages passe de 380 px à 477 / 530 px pour garder ses proportions. Rien ne change à 1 000 px.
+- **Écrans très larges** : les tailles de texte passent de `px` absolus à `rem`, le petit texte est relevé d'un cran (8→9, 9→10, 10→11, 10,5→11,5, 11→12 px) et la racine grandit par paliers (18 px ≥ 1920, 20 px ≥ 2560, 22 px ≥ 3200) : en 4K, l'interface entière suit au lieu de rester en 10 px. Le panneau de réglages passe de 380 px à 477 / 530 / 583 px pour garder ses proportions. Rien ne change à 1 000 px.
 
 ### Imprimantes
 - **13 modèles 2025-2026 ajoutés** (catalogue 19 → 32) : Prusa CORE One L ; Bambu P2S, H2S, H2D ; Creality Ender-3 V3 Mega, K2, K2 Pro, Ender-5 Max ; Anycubic Kobra S1 Max ; Elegoo Centauri Carbon 2 ; QIDI Plus5, Max4 ; Sovol M1D.

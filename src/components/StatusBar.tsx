@@ -47,7 +47,7 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
       : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300';
 
   return (
-    <div className="bg-cad-panel border-t border-cad-border px-4 h-8 flex items-center gap-3 font-mono text-[0.65625rem] tabular-nums overflow-hidden shrink-0 whitespace-nowrap">
+    <div className="bg-cad-panel border-t border-cad-border px-4 h-8 flex items-center gap-3 font-mono text-[0.71875rem] tabular-nums overflow-hidden shrink-0 whitespace-nowrap">
       <Metric label="Base" value={`${baseDims} mm`} title={`Dimensions Base (Z=0) : ${baseDims} mm`} className="max-md:hidden" />
       <Divider className="max-md:hidden" />
       <Metric label="Haut" value={`${topDims} mm`} tone="text-prusa-400" title={`Hors-tout Haut (Dépouille + Rebord) : ${topDims} mm`} className="max-md:hidden" />

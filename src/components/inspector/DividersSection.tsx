@@ -94,7 +94,7 @@ export function DividersSection({ config, onNumericParam }: DividersSectionProps
         summary={isRound ? 'désactivés' : `${colsDraft}×${rowsDraft} · ${divHeightDraft} %`}
       />
       {isRound && (
-        <p className="text-[0.6875rem] text-slate-400">Le bac rond conserve un seul compartiment.</p>
+        <p className="text-[0.75rem] text-slate-400">Le bac rond conserve un seul compartiment.</p>
       )}
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
@@ -152,7 +152,7 @@ export function DividersSection({ config, onNumericParam }: DividersSectionProps
           className="w-full"
         />
       </div>
-      <p className="text-[0.625rem] text-slate-500">
+      <p className="text-[0.6875rem] text-slate-500">
         {isRound ? '1 compartiment (Rond)' : `${totalCases} ${totalCases > 1 ? 'cases' : 'case'} au total`}
       </p>
     </section>

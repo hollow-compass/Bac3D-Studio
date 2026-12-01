@@ -633,7 +633,7 @@ export function BinViewport3D({
                 type="button"
                 data-cam-view={v.id}
                 onClick={() => moveCameraToView(v.id)}
-                className="px-2 py-1 rounded-md text-[0.6875rem] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-2 py-1 rounded-md text-[0.75rem] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {v.label}
               </button>
@@ -653,7 +653,7 @@ export function BinViewport3D({
 
         {/* Nuancier d'aperçu */}
         <div className="pointer-events-auto bg-cad-panel/95 border border-cad-border px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-2">
-          <span className="text-[0.6875rem] text-slate-400 hidden sm:inline whitespace-nowrap">Aperçu :</span>
+          <span className="text-[0.75rem] text-slate-400 hidden sm:inline whitespace-nowrap">Aperçu :</span>
           {FILAMENT_COLORS.map((swatch) => {
             const active = config.filamentColor === swatch.hex;
             return (
@@ -691,19 +691,19 @@ export function BinViewport3D({
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
         <div
           ref={labelBaseXRef}
-          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/92 border border-sky-500/50 text-sky-300 font-mono tabular-nums text-[0.6875rem] font-semibold shadow"
+          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/92 border border-sky-500/50 text-sky-300 font-mono tabular-nums text-[0.75rem] font-semibold shadow"
         />
         <div
           ref={labelTopXRef}
-          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/95 border border-prusa-500/70 text-prusa-400 font-mono tabular-nums text-[0.6875rem] font-semibold shadow"
+          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/95 border border-prusa-500/70 text-prusa-400 font-mono tabular-nums text-[0.75rem] font-semibold shadow"
         />
         <div
           ref={labelBaseYRef}
-          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/92 border border-sky-500/50 text-sky-300 font-mono tabular-nums text-[0.6875rem] font-semibold shadow"
+          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/92 border border-sky-500/50 text-sky-300 font-mono tabular-nums text-[0.75rem] font-semibold shadow"
         />
         <div
           ref={labelHeightZRef}
-          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/92 border border-emerald-500/60 text-emerald-300 font-mono tabular-nums text-[0.6875rem] font-semibold shadow"
+          className="hidden absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-900/92 border border-emerald-500/60 text-emerald-300 font-mono tabular-nums text-[0.75rem] font-semibold shadow"
         />
       </div>
     </div>

@@ -103,7 +103,7 @@ export function ParamSlider({
             }}
             className={`w-16 bg-slate-900 border border-cad-border rounded-lg px-2 py-1 text-right font-mono tabular-nums text-xs ${inputTextClassName} focus:border-prusa-500 focus:outline-none disabled:opacity-50`}
           />
-          <span className="text-[0.6875rem] font-mono text-slate-400">{unit}</span>
+          <span className="text-[0.75rem] font-mono text-slate-400">{unit}</span>
         </div>
       </div>
 
