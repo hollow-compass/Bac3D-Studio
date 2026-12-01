@@ -2,8 +2,9 @@ import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState 
 import { ArrowLeftRight, Box, CheckCircle2, Download, RotateCcw } from 'lucide-react';
 const BinViewport3D = lazy(() => import('./components/BinViewport3D').then((m) => ({ default: m.BinViewport3D })));
 import { ChangelogModal } from './components/ChangelogModal';
-import { InspectorPanel, NumericParamKey } from './components/InspectorPanel';
-import { StatsBar } from './components/StatsBar';
+import { ExportDialog, PreflightItem } from './components/ExportDialog';
+import { InspectorPanel, NumericParamKey, SplitPanelState } from './components/InspectorPanel';
+import { StatusBar } from './components/StatusBar';
 import {
   export3MFBlob,
   exportSTLBlob,
@@ -63,6 +64,15 @@ export default function App() {
   const [config, setConfig] = useState<BacConfig>(loadInitialConfig);
   const [cameraResetSignal, setCameraResetSignal] = useState(0);
   const [showChangelog, setShowChangelog] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [saveState, setSaveState] = useState<'saved' | 'saving'>('saved');
+  const [pendingConfirm, setPendingConfirm] = useState<{
+    title: string;
+    subtitle?: string;
+    items: PreflightItem[];
+    confirmLabel: string;
+    resolve: (value: boolean) => void;
+  } | null>(null);
   const [manufacturer, setManufacturer] = useState(() => getPrinterSpec(loadInitialConfig().printer).manufacturer ?? 'Prusa');
   const [customForm, setCustomForm] = useState(false);
   const [customDraft, setCustomDraft] = useState({ manufacturer: '', name: '', x: '220', y: '220', z: '250' });
@@ -81,6 +91,7 @@ export default function App() {
   const readyToSaveRef = useRef(false);
   const skipNextSaveRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const stackBackupRef = useRef<{ draftAngle: number; lipWidth: number } | null>(null);
 
   // --- Ordonnanceur de l'aperçu de découpe ------------------------------------------------
@@ -118,7 +129,11 @@ export default function App() {
       skipNextSaveRef.current = false;
       return;
     }
-    const timer = window.setTimeout(() => persistSettingsNow(config), 350);
+    setSaveState('saving');
+    const timer = window.setTimeout(() => {
+      persistSettingsNow(config);
+      setSaveState('saved');
+    }, 350);
     return () => window.clearTimeout(timer);
   }, [config]);
 
@@ -136,6 +151,18 @@ export default function App() {
       window.removeEventListener('pagehide', flush);
     };
   }, []);
+
+  // Fermeture du menu d'actions secondaires au clic extérieur
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    return () => window.removeEventListener('mousedown', onPointerDown);
+  }, [menuOpen]);
 
   const notify = (title: string, sub = '') => {
     setToast({ title, sub, visible: true });
@@ -452,9 +479,18 @@ export default function App() {
     notify('Paramètres réinitialisés', 'Configuration Coulure Résine Époxy restaurée');
   };
 
+  /** Ouvre le dialogue de pré-vol et attend la décision explicite de l'utilisateur. */
+  const askConfirm = (options: {
+    title: string;
+    subtitle?: string;
+    items: PreflightItem[];
+    confirmLabel?: string;
+  }): Promise<boolean> =>
+    new Promise<boolean>((resolve) => {
+      setPendingConfirm({ confirmLabel: 'Exporter quand même', ...options, resolve });
+    });
+
   const confirmExport = async (): Promise<boolean> => {
-    const issues: string[] = [];
-    if (stats.exceeds.length) issues.push(`Dépassements XYZ : ${stats.exceeds.join(', ')}`);
     // Une seule passe, sans allocation temporaire (`tri.flat()` allouait 9 nombres par triangle).
     let invalid = 0;
     let degenerate = 0;
@@ -472,14 +508,53 @@ export default function App() {
       const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < 1e-8) degenerate++;
     }
-    if (invalid) issues.push(`${invalid} triangle(s) avec coordonnées non finies`);
-    if (degenerate) issues.push(`${degenerate} triangle(s) dégénéré(s)`);
+
+    let closedLevel: PreflightItem['level'] = 'ok';
+    let closedDetail = 'Maillage étanche, prêt pour l’impression';
     try {
       const mesh = await checkClosedMesh(triangles);
-      if (!mesh.closed) issues.push(`Maillage non fermé : ${mesh.message}`);
-    } catch (error) { issues.push(`Contrôle du maillage indisponible : ${error instanceof Error ? error.message : 'erreur WASM'}`); }
-    if (!issues.length) return true;
-    return window.confirm(`Contrôle avant export — ${issues.length} alerte(s)\n\n${issues.join('\n')}\n\nAnnuler pour corriger, ou OK pour poursuivre l’export.`);
+      if (!mesh.closed) {
+        closedLevel = 'block';
+        closedDetail = mesh.message;
+      }
+    } catch (error) {
+      // Contrôle indisponible (WASM) : on avertit sans bloquer, l'export reste possible.
+      closedLevel = 'warn';
+      closedDetail = `Contrôle indisponible : ${error instanceof Error ? error.message : 'erreur WASM'}`;
+    }
+
+    const items: PreflightItem[] = [
+      { label: 'Maillage fermé', detail: closedDetail, level: closedLevel },
+      {
+        label: 'Coordonnées',
+        detail: invalid ? `${invalid} triangle(s) à coordonnées non finies` : 'Toutes les coordonnées sont finies',
+        level: invalid ? 'warn' : 'ok',
+      },
+      {
+        label: 'Triangles dégénérés',
+        detail: degenerate ? `${degenerate} triangle(s) d’aire < 1e-8` : 'Aucun triangle d’aire nulle',
+        level: degenerate ? 'warn' : 'ok',
+      },
+      {
+        label: 'Plateau',
+        detail: stats.exceeds.length
+          ? `Dépassement sur ${stats.exceeds.join(', ')}`
+          : `${activePrinter.name} · ${activePrinter.x}×${activePrinter.y}×${activePrinter.z} mm`,
+        level: stats.exceeds.length ? 'warn' : 'ok',
+      },
+    ];
+
+    const blocked = items.some((item) => item.level === 'block');
+    const warned = items.some((item) => item.level === 'warn');
+    if (!blocked && !warned) return true;
+
+    return askConfirm({
+      title: blocked ? 'Export bloqué' : 'Contrôle avant export',
+      subtitle: blocked
+        ? 'Le maillage n’est pas fermé : corrigez la géométrie avant d’exporter. Aucun export n’est possible dans cet état.'
+        : 'Aucun de ces points n’empêche l’export, mais vérifiez-les avant de continuer.',
+      items,
+    });
   };
 
   const handleExport3MF = async () => {
@@ -524,11 +599,22 @@ export default function App() {
         layout = layoutSplitParts(parts, axis);
       }
       if (layout.width > activePrinter.x + 0.01 || layout.length > activePrinter.y + 0.01) {
-        const proceed = window.confirm(
-          `Mise en page des deux pièces : ${layout.width.toFixed(1)} × ${layout.length.toFixed(1)} mm\n` +
-          `Plateau ${activePrinter.name} : ${activePrinter.x} × ${activePrinter.y} mm\n\n` +
-          'Les pièces dépassent le plateau. Annuler pour réduire la taille, ou OK pour exporter quand même.',
-        );
+        const proceed = await askConfirm({
+          title: 'Pièces plus grandes que le plateau',
+          subtitle: `Mise en page des deux pièces : ${layout.width.toFixed(1)} × ${layout.length.toFixed(1)} mm · plateau ${activePrinter.name} ${activePrinter.x} × ${activePrinter.y} mm.`,
+          items: [
+            {
+              label: 'Mise en page',
+              detail: `${layout.width.toFixed(1)} × ${layout.length.toFixed(1)} mm`,
+              level: 'warn',
+            },
+            {
+              label: 'Plateau',
+              detail: `${activePrinter.x} × ${activePrinter.y} mm — réduisez la taille ou changez d’imprimante`,
+              level: 'warn',
+            },
+          ],
+        });
         if (!proceed) return;
       }
       const blob = format === '3mf'
@@ -540,8 +626,28 @@ export default function App() {
     } catch (error) { notify('Découpe impossible', error instanceof Error ? error.message : 'Vérifiez le maillage et le plan.'); }
   };
 
+  const splitPanel: SplitPanelState = {
+    enabled: config.splitEnabled,
+    axis: config.splitAxis,
+    position: config.splitPosition,
+    effectivePosition: effectiveSplitPosition,
+    limit: splitLimit,
+    keyClearance: config.keyClearance,
+    separated: splitPreviewSeparated,
+    loading: splitPreviewLoading,
+    error: splitPreviewError,
+    hasPreview: splitPreview !== null,
+    onToggle: (value) => setConfig((prev) => ({ ...prev, splitEnabled: value })),
+    onAxis: (axis) => setConfig((prev) => ({ ...prev, splitAxis: axis, splitPosition: 0 })),
+    onPosition: (value) => setConfig((prev) => ({ ...prev, splitPosition: value })),
+    onKeyClearance: (value) => setConfig((prev) => ({ ...prev, keyClearance: value })),
+    onSeparated: setSplitPreviewSeparated,
+    onExport3MF: () => void handleExportSplit('3mf'),
+    onExportZip: () => void handleExportSplit('zip'),
+  };
+
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-cad-bg text-slate-100">
+    <div className="min-h-screen md:h-screen md:overflow-hidden flex flex-col bg-cad-bg text-slate-100">
       {/* Barre supérieure */}
       <header className="bg-cad-panel border-b border-cad-border px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0">
         <div className="flex items-center gap-3 shrink-0">
@@ -589,26 +695,63 @@ export default function App() {
             <button type="button" onClick={() => setCustomForm((v) => !v)} title="Ajouter une imprimante personnalisée" className="text-sky-300 text-sm px-1">＋</button>
           </div>
 
-          <button
-            type="button"
-            disabled={isRound || isSquare}
-            onClick={handleSwapXY}
-            title="Inverser Largeur (X) et Longueur (Y)"
-            className="px-3 py-2 rounded-xl bg-cad-card hover:bg-slate-800 border border-cad-border text-xs font-medium text-slate-200 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <ArrowLeftRight className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-            <span>Pivoter X↔Y</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleResetAll}
-            title="Remettre tous les paramètres par défaut"
-            className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-            <span>Réinitialiser</span>
-          </button>
+          <div className="relative shrink-0" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              title="Actions secondaires"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              className="w-9 h-9 rounded-xl bg-cad-card hover:bg-slate-800 border border-cad-border text-slate-300 flex items-center justify-center text-base leading-none transition-colors cursor-pointer"
+            >
+              ⋯
+            </button>
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-full mt-2 w-60 rounded-xl border border-cad-border bg-cad-panel shadow-2xl p-1.5 z-50"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isRound || isSquare}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    handleSwapXY();
+                  }}
+                  className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  Pivoter X↔Y
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setCustomForm((value) => !value);
+                  }}
+                  className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <span className="w-3.5 text-center text-sky-300 shrink-0">＋</span>
+                  Imprimante personnalisée
+                </button>
+                <div className="my-1 h-px bg-cad-border" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    handleResetAll();
+                  }}
+                  className="w-full px-3 py-2 rounded-lg text-left text-xs font-semibold text-amber-300 hover:bg-amber-500/15 flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                  Réinitialiser
+                </button>
+              </div>
+            )}
+          </div>
 
           <div className="flex items-center gap-1.5">
             <button
@@ -632,22 +775,8 @@ export default function App() {
         </div>
       </header>
 
-      <section className="px-4 py-2 bg-slate-900/70 border-b border-cad-border flex flex-wrap items-center gap-3 text-xs">
-        <label className="flex items-center gap-2 text-slate-200"><input type="checkbox" checked={config.splitEnabled} onChange={(e) => setConfig((p) => ({ ...p, splitEnabled: e.target.checked }))} />Découpe en deux pièces</label>
-        {config.splitEnabled && <>
-          <label className="text-slate-400">Plan vertical</label>
-          <select value={config.splitAxis} onChange={(e) => setConfig((p) => ({ ...p, splitAxis: e.target.value as 'x' | 'y', splitPosition: 0 }))} className="bg-cad-card border border-cad-border rounded px-2 py-1 text-slate-100"><option value="x">Axe X</option><option value="y">Axe Y</option></select>
-          <label className="flex items-center gap-2 text-slate-400">Position {effectiveSplitPosition.toFixed(1)} mm<input type="range" min={-splitLimit} max={splitLimit} step="0.5" value={effectiveSplitPosition} onChange={(e) => setConfig((p) => ({ ...p, splitPosition: Number(e.target.value) }))} /></label>
-          <label className="flex items-center gap-2 text-slate-400">Jeu des clés<input type="range" min="0.1" max="0.5" step="0.05" value={config.keyClearance} onChange={(e) => setConfig((p) => ({ ...p, keyClearance: Number(e.target.value) }))} /><span className="font-mono text-slate-200">{config.keyClearance.toFixed(2)} mm</span></label>
-          <label className="flex items-center gap-2 text-slate-400"><input type="checkbox" checked={splitPreviewSeparated} onChange={(e) => setSplitPreviewSeparated(e.target.checked)} />Pièces séparées</label>
-          <span className={splitPreviewError ? 'text-rose-300' : 'text-violet-200'}>{splitPreviewLoading ? 'Calcul de la coupe…' : splitPreviewError || (splitPreview ? 'Aperçu de coupe actif' : '')}</span>
-          <button onClick={() => void handleExportSplit('3mf')} className="rounded bg-violet-600 px-2.5 py-1.5 text-white">Exporter coupe 3MF</button>
-          <button onClick={() => void handleExportSplit('zip')} className="rounded bg-violet-600/20 border border-violet-500/40 px-2.5 py-1.5 text-violet-200">ZIP des STL</button>
-        </>}
-      </section>
-
       {/* Contenu principal */}
-      <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+      <div className="flex-1 flex flex-col md:flex-row md:overflow-hidden">
         <InspectorPanel
           config={config}
           stats={stats}
@@ -658,9 +787,10 @@ export default function App() {
           onNumericParam={handleNumericParam}
           onToggleSpout={handleToggleSpout}
           onToggleStackable={handleToggleStackable}
+          split={splitPanel}
         />
 
-        <main className="flex-1 flex flex-col min-w-0 lg:overflow-hidden">
+        <main className="flex-1 flex flex-col min-w-0 md:overflow-hidden">
           <Suspense fallback={<div className="flex-1 min-h-[380px] flex items-center justify-center text-slate-400">Chargement de la vue 3D…</div>}><BinViewport3D
             config={config}
             triangles={viewportTriangles}
@@ -676,11 +806,34 @@ export default function App() {
             onResetCamera={() => setCameraResetSignal((n) => n + 1)}
             onSelectColor={(filamentColor) => setConfig((prev) => ({ ...prev, filamentColor }))}
           /></Suspense>
-          <StatsBar printer={config.printer} customPrinters={config.customPrinters} shape={config.shape} stats={stats} />
         </main>
       </div>
 
+      <StatusBar
+        printer={config.printer}
+        customPrinters={config.customPrinters}
+        shape={config.shape}
+        stats={stats}
+        saveState={saveState}
+      />
+
       <ChangelogModal open={showChangelog} onClose={() => setShowChangelog(false)} />
+
+      <ExportDialog
+        open={pendingConfirm !== null}
+        title={pendingConfirm?.title ?? ''}
+        subtitle={pendingConfirm?.subtitle}
+        items={pendingConfirm?.items ?? []}
+        confirmLabel={pendingConfirm?.confirmLabel ?? 'Exporter quand même'}
+        onConfirm={() => {
+          pendingConfirm?.resolve(true);
+          setPendingConfirm(null);
+        }}
+        onCancel={() => {
+          pendingConfirm?.resolve(false);
+          setPendingConfirm(null);
+        }}
+      />
 
       {customForm && <div className="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4"><div className="w-full max-w-md rounded-2xl border border-cad-border bg-cad-panel p-5 space-y-3"><h2 className="font-semibold text-white">Imprimante personnalisée</h2><div className="grid grid-cols-2 gap-2">{(['manufacturer','name','x','y','z'] as const).map((key) => <label key={key} className="text-xs text-slate-400">{({manufacturer:'Fabricant',name:'Modèle',x:'X (mm)',y:'Y (mm)',z:'Z (mm)'})[key]}<input value={customDraft[key]} onChange={(e) => setCustomDraft((d) => ({...d,[key]:e.target.value}))} className="mt-1 w-full rounded-lg bg-slate-900 border border-cad-border px-2 py-2 text-white" /></label>)}</div><div className="flex justify-end gap-2"><button onClick={() => setCustomForm(false)} className="px-3 py-2 text-slate-300">Annuler</button><button onClick={addCustomPrinter} className="px-3 py-2 rounded-lg bg-sky-600 text-white">Enregistrer</button></div></div></div>}
 

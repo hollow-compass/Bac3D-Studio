@@ -1,0 +1,109 @@
+import { BacConfig, DimensionMode, MeshStats, PARAM_LIMITS, ShapeType } from '../../lib/types';
+import { NumericInput } from '../NumericInput';
+
+interface DimensionStripProps {
+  config: BacConfig;
+  stats: MeshStats;
+  onDimensionModeChange: (mode: DimensionMode) => void;
+  onShapeChange: (shape: ShapeType) => void;
+  onDimensionChange: (axis: 'width' | 'length' | 'height', value: number) => void;
+}
+
+export function DimensionStrip({
+  config,
+  stats,
+  onDimensionModeChange,
+  onShapeChange,
+  onDimensionChange,
+}: DimensionStripProps) {
+  const round = config.shape === 'round';
+  const square = config.shape === 'square';
+  const inner = config.dimensionMode === 'inner';
+  const dimensions = round
+    ? [
+        { axis: 'width' as const, label: 'Ø', value: config.width, bounds: PARAM_LIMITS.width, disabled: false },
+        { axis: 'height' as const, label: 'H', value: config.height, bounds: PARAM_LIMITS.height, disabled: false },
+      ]
+    : [
+        { axis: 'length' as const, label: 'L', value: config.length, bounds: PARAM_LIMITS.length, disabled: square },
+        { axis: 'width' as const, label: 'l', value: config.width, bounds: PARAM_LIMITS.width, disabled: false },
+        { axis: 'height' as const, label: 'H', value: config.height, bounds: PARAM_LIMITS.height, disabled: false },
+      ];
+
+  return (
+    <section className="px-3 pb-3 space-y-2">
+      <div className={`grid ${round ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5`}>
+        {dimensions.map(({ axis, value, bounds, disabled }) => {
+          const caption = axis === 'width' ? (round ? 'Diamètre' : 'Largeur') : axis === 'length' ? 'Longueur' : 'Hauteur';
+          return (
+            <label
+              key={axis}
+              className="min-w-0 rounded-lg border border-cad-border bg-slate-950/60 px-1.5 pb-1 pt-0.5 transition-colors focus-within:border-prusa-500"
+            >
+              <span className="flex items-baseline justify-between gap-1">
+                <span className="truncate text-[9px] uppercase tracking-wide text-slate-500">{caption}</span>
+                <span className="shrink-0 font-mono text-[8px] text-slate-600" aria-hidden="true">mm</span>
+              </span>
+              <NumericInput
+                id={`dimension-${axis}`}
+                value={value}
+                min={bounds.min}
+                max={bounds.max}
+                step={1}
+                disabled={disabled}
+                onValueChange={(next) => onDimensionChange(axis, next)}
+                className="w-full min-w-0 border-0 bg-transparent px-0 py-0 text-center font-mono text-sm tabular-nums text-slate-100 outline-none disabled:opacity-40"
+              />
+            </label>
+          );
+        })}
+      </div>
+      {inner && (
+        <p className="truncate text-[10px] font-mono tabular-nums text-sky-300/80" title="Cotes utiles intérieures">
+          Cotes utiles · base ext. {round
+            ? `Ø${stats.baseW.toFixed(1)} × ${stats.height.toFixed(1)} mm`
+            : `${stats.baseL.toFixed(1)} × ${stats.baseW.toFixed(1)} × ${stats.height.toFixed(1)} mm`}
+        </p>
+      )}
+      <div className="grid grid-cols-[1fr_auto_1.7fr] gap-1">
+        <div className="flex rounded-lg border border-cad-border bg-slate-950/60 p-0.5">
+          {([
+            { id: 'outer', text: 'Extérieur', title: 'Cotes extérieures à la base' },
+            { id: 'inner', text: 'Intérieur', title: 'Cotes intérieures utiles (pièce coulée)' },
+          ] as const).map(({ id, text, title }) => (
+            <button
+              key={id}
+              type="button"
+              title={title}
+              onClick={() => onDimensionModeChange(id)}
+              className={`flex-1 rounded-md px-1 py-1 text-[10px] font-semibold transition-colors duration-150 cursor-pointer ${
+                config.dimensionMode === id ? 'bg-sky-500 text-slate-950' : 'text-slate-500 hover:text-slate-200'
+              }`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+        <span className="self-center text-[10px] text-slate-600">·</span>
+        <div className="flex rounded-lg border border-cad-border bg-slate-950/60 p-0.5">
+          {([
+            { id: 'rect', text: 'Rectangulaire' },
+            { id: 'square', text: 'Carré' },
+            { id: 'round', text: 'Rond' },
+          ] as const).map(({ id, text }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onShapeChange(id)}
+              className={`flex-1 rounded-md px-1 py-1 text-[10px] font-semibold transition-colors duration-150 cursor-pointer ${
+                config.shape === id ? 'bg-prusa-500 text-white' : 'text-slate-500 hover:text-slate-200'
+              }`}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
