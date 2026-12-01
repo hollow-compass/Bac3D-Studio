@@ -67,7 +67,7 @@ const args = parseArgs(process.argv.slice(2));
 
 const EXTS = {
   code: ['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.vue', '.svelte', '.py', '.rs', '.go', '.cs', '.java', '.php', '.rb', '.kt', '.swift', '.c', '.cpp', '.h'],
-  markup: ['.html', '.htm'],
+  markup: ['.html', '.htm', '.astro'],
   style: ['.css', '.scss', '.less'],
   data: ['.json', '.yaml', '.yml', '.toml', '.xml'],
   doc: ['.md', '.txt'],
@@ -107,14 +107,6 @@ function readLines(p) {
 function findLine(lines, token, from = 0) {
   for (let i = from; i < lines.length; i++) if (lines[i].includes(token)) return i + 1;
   return 0;
-}
-
-function findAll(lines, token) {
-  const hits = [];
-  lines.forEach((l, i) => {
-    if (l.includes(token)) hits.push(i + 1);
-  });
-  return hits;
 }
 
 function md(text) {
@@ -779,9 +771,14 @@ for (const f of codeFiles) {
 }
 w();
 if (htmlFiles.length) {
-  const html = htmlFiles[0];
-  const htmlLines = readLines(html.abs);
-  const ids = extractHtmlIds(htmlLines);
+  // plusieurs fichiers HTML (ex. .astro) : documenter celui qui porte le plus d'ids
+  const ranked = htmlFiles
+    .map((f) => ({ f, lines: readLines(f.abs) }))
+    .map((x) => ({ ...x, ids: extractHtmlIds(x.lines) }))
+    .sort((a, b) => b.ids.length - a.ids.length);
+  const html = ranked[0].f;
+  const htmlLines = ranked[0].lines;
+  const ids = ranked[0].ids;
   const cssRefs = extractCssRefs(htmlLines);
 
   // usages JS : par fichier (les lignes doivent être relatives au fichier).
