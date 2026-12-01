@@ -278,26 +278,42 @@ export const PARAM_LIMITS = {
   fillLevelPct: { min: 10, max: 100 },
 } as const;
 
+// Volumes de construction officiels constructeur (X×Y×Z en mm, valeurs nominales
+// annoncées sur les fiches techniques) — catalogue revu en décembre 2026.
 export const PRINTERS: Record<string, PrinterSpec> = {
   mk4: { id: 'mk4', manufacturer: 'Prusa', name: 'MK4S', x: 250, y: 210, z: 220 },
   'prusa-mini-plus': { id: 'prusa-mini-plus', manufacturer: 'Prusa', name: 'MINI+', x: 180, y: 180, z: 180 },
   'prusa-core-one': { id: 'prusa-core-one', manufacturer: 'Prusa', name: 'CORE One', x: 250, y: 220, z: 270 },
+  'prusa-core-one-l': { id: 'prusa-core-one-l', manufacturer: 'Prusa', name: 'CORE One L', x: 300, y: 300, z: 330 },
   xl: { id: 'xl', manufacturer: 'Prusa', name: 'XL', x: 360, y: 360, z: 360 },
   'bambu-a1-mini': { id: 'bambu-a1-mini', manufacturer: 'Bambu Lab', name: 'A1 mini', x: 180, y: 180, z: 180 },
   'bambu-a1': { id: 'bambu-a1', manufacturer: 'Bambu Lab', name: 'A1', x: 256, y: 256, z: 256 },
   'bambu-p1s': { id: 'bambu-p1s', manufacturer: 'Bambu Lab', name: 'P1S', x: 256, y: 256, z: 256 },
+  'bambu-p2s': { id: 'bambu-p2s', manufacturer: 'Bambu Lab', name: 'P2S', x: 256, y: 256, z: 256 },
   'bambu-x1c': { id: 'bambu-x1c', manufacturer: 'Bambu Lab', name: 'X1 Carbon', x: 256, y: 256, z: 256 },
+  'bambu-h2s': { id: 'bambu-h2s', manufacturer: 'Bambu Lab', name: 'H2S', x: 340, y: 320, z: 340 },
+  // H2D : volume dépendant de la configuration d'extrudeurs — valeur conservatrice mono-buse.
+  'bambu-h2d': { id: 'bambu-h2d', manufacturer: 'Bambu Lab', name: 'H2D', x: 325, y: 320, z: 325 },
   'creality-ender3-v3-ke': { id: 'creality-ender3-v3-ke', manufacturer: 'Creality', name: 'Ender-3 V3 KE', x: 220, y: 220, z: 240 },
+  'creality-ender3-v3-mega': { id: 'creality-ender3-v3-mega', manufacturer: 'Creality', name: 'Ender-3 V3 Mega', x: 420, y: 420, z: 420 },
   'creality-k1c': { id: 'creality-k1c', manufacturer: 'Creality', name: 'K1C', x: 220, y: 220, z: 250 },
+  'creality-k2': { id: 'creality-k2', manufacturer: 'Creality', name: 'K2', x: 260, y: 260, z: 260 },
+  'creality-k2-pro': { id: 'creality-k2-pro', manufacturer: 'Creality', name: 'K2 Pro', x: 300, y: 300, z: 300 },
   'creality-k2-plus': { id: 'creality-k2-plus', manufacturer: 'Creality', name: 'K2 Plus', x: 350, y: 350, z: 350 },
+  'creality-ender5-max': { id: 'creality-ender5-max', manufacturer: 'Creality', name: 'Ender-5 Max', x: 400, y: 400, z: 400 },
   'anycubic-kobra-3': { id: 'anycubic-kobra-3', manufacturer: 'Anycubic', name: 'Kobra 3', x: 250, y: 250, z: 260 },
   'anycubic-kobra-3-max': { id: 'anycubic-kobra-3-max', manufacturer: 'Anycubic', name: 'Kobra 3 Max', x: 420, y: 420, z: 500 },
+  'anycubic-kobra-s1-max': { id: 'anycubic-kobra-s1-max', manufacturer: 'Anycubic', name: 'Kobra S1 Max', x: 350, y: 350, z: 350 },
   'elegoo-centauri-carbon': { id: 'elegoo-centauri-carbon', manufacturer: 'Elegoo', name: 'Centauri Carbon', x: 256, y: 256, z: 256 },
+  'elegoo-centauri-carbon-2': { id: 'elegoo-centauri-carbon-2', manufacturer: 'Elegoo', name: 'Centauri Carbon 2', x: 256, y: 256, z: 256 },
   'elegoo-neptune-4-max': { id: 'elegoo-neptune-4-max', manufacturer: 'Elegoo', name: 'Neptune 4 Max', x: 420, y: 420, z: 480 },
   'qidi-q2': { id: 'qidi-q2', manufacturer: 'QIDI', name: 'Q2', x: 270, y: 270, z: 256 },
   'qidi-plus4': { id: 'qidi-plus4', manufacturer: 'QIDI', name: 'Plus4', x: 305, y: 305, z: 280 },
+  'qidi-plus5': { id: 'qidi-plus5', manufacturer: 'QIDI', name: 'Plus5', x: 320, y: 320, z: 300 },
+  'qidi-max4': { id: 'qidi-max4', manufacturer: 'QIDI', name: 'Max4', x: 390, y: 390, z: 340 },
   'sovol-sv08': { id: 'sovol-sv08', manufacturer: 'Sovol', name: 'SV08', x: 350, y: 350, z: 345 },
   'sovol-sv08-max': { id: 'sovol-sv08-max', manufacturer: 'Sovol', name: 'SV08 Max', x: 500, y: 500, z: 500 },
+  'sovol-m1d': { id: 'sovol-m1d', manufacturer: 'Sovol', name: 'M1D', x: 300, y: 300, z: 350 },
 };
 
 export function getPrinterSpec(key: PrinterKey, custom: PrinterSpec[] = []): PrinterSpec {
