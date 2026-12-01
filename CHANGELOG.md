@@ -32,7 +32,7 @@ Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fi
 - Volontairement écartés faute de donnée officielle exploitable : Creality K3 (volume non publié), Anycubic Kobra 3 V2 (sources contradictoires), Bambu H2C (annoncé sans fiche), Elegoo OrangeStorm Giga (disponibilité incertaine). Le H2D est stocké à 325×320×325 (configuration mono-buse) : en double buse, le plateau total est 350×320×325.
 
 ### Documentation & outillage
-- `RELEASE_NOTES_v1.5.6.md` ajouté ; `README.md`, `AGENTS.md`, `index.html` et le changelog intégré à l'application alignés sur la version.
+- Notes de version de la v1.5.6 ajoutées ; `README.md`, `AGENTS.md`, `index.html` et le changelog intégré à l'application alignés sur la version.
 - Bundle hors-ligne régénéré (`public/Bac3D_Studio_Offline.html`).
 
 ## [1.5.5] — 2026-11-29
