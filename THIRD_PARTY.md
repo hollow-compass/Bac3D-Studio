@@ -36,7 +36,7 @@ textes OFL 1.1 sont disponibles auprès de Google Fonts et dans les dépôts amo
 ## Ressources graphiques
 
 - Icônes d'interface : Lucide (ISC), importées depuis `lucide-react`.
-- Icônes PWA et favicon : générées par les scripts du projet.
+- Icônes PWA et favicon : produites pour le projet, aucun asset tiers.
 - Aucun modèle 3D, texture, son ou image tiers.
 
 ## Textes de licence
