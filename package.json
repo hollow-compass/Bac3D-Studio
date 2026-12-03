@@ -15,6 +15,8 @@
     "clean": "node scripts/clean.mjs",
     "prepare-release": "node scripts/prepare-release.mjs",
     "lint": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "verify": "npm run lint && npm run test:unit && npm run build",
     "codemap": "node scripts/generate-codemap.cjs"
   },
   "dependencies": {
@@ -34,6 +36,7 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }

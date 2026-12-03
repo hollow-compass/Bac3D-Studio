@@ -33,7 +33,9 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 
 ## Vérifications
 
-Pas de tests ni de runner (ni vitest/jest/playwright). Vérifier avec `lint` + `build`.
+`npm run test:unit` exécute Vitest (fichiers `src/**/*.test.ts`, environnement Node). `npm run verify` enchaîne `lint`, `test:unit` et `build`.
+Toute logique pure de `src/lib/*` (géométrie, exports, réglages, génération Windows) doit être couverte par un test unitaire sous `src/lib/__tests__/`.
+Vérifier avec `lint` + `test:unit` + `build`.
 Après un changement dans `geometry.ts` : sanity-check manuel (compilation `tsc --ignoreConfig` vers un dossier temp, puis volumes/capacités sur les presets — méthode de l'audit récent).
 Après un changement dans `manifoldSplit.ts` : vérifier en plus que la découpe fonctionne sur **les deux axes** (X *et* Y) et que les deux pièces sont `NoError` chez Manifold — un profil de `CrossSection` horaire rend la section vide et fait échouer toute la coupe. Contrôler aussi qu'aucune clé ne dépasse de la paroi, qu'aucune pièce ne contient de composant flottant (`decompose()` = 1 hors cloisons) et que l'intersection des deux pièces est vide (chaque clé entre dans son logement).
 

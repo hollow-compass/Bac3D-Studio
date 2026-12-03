@@ -16,7 +16,7 @@ function sanitizeAppVersion(raw: string): string {
  * Sans cette normalisation, un numéro de version à trois composantes produit
  * « 1.5.1.0.0 » que csc.exe refuse (CS0647).
  */
-function toAssemblyVersion(version: string): string {
+export function toAssemblyVersion(version: string): string {
   const parts = version
     .split('.')
     .map((part) => {
