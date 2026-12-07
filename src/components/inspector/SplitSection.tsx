@@ -95,6 +95,11 @@ export function SplitSection({ split }: SplitSectionProps) {
               {status}
             </p>
           )}
+          {split.enabled && !split.error && split.notice && (
+            <p role="status" className="text-[0.75rem] text-amber-300/90">
+              {split.notice}
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2 border-t border-violet-500/15 pt-2">
             <button
               type="button"

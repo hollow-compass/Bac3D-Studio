@@ -30,7 +30,7 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 
 Téléchargez la [dernière release GitHub](https://github.com/hollow-compass/Bac3D-Studio/releases/latest). Elle contient notamment :
 
-- `Bac3D_Studio_v1.5.7.exe` — application portable, aucune installation ;
+- `Bac3D_Studio_v1.5.8.exe` — application portable, aucune installation ;
 - `Bac3D_Studio.html` — application 3D autonome dans un seul fichier, à ouvrir dans un navigateur ;
 - `Creer_Bac3D_Portable.bat` — le compilateur du pack, pour recompiler l’EXE depuis les sources.
 
@@ -42,7 +42,7 @@ premier lancement. Vérifiez l’empreinte SHA-256 ci-dessous avant d’exécute
 **Vérifier l’intégrité du téléchargement** (PowerShell, dans le dossier de l’EXE) :
 
 ```powershell
-Get-FileHash .\Bac3D_Studio_v1.5.7.exe -Algorithm SHA256
+Get-FileHash .\Bac3D_Studio_v1.5.8.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 

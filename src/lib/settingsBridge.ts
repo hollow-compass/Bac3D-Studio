@@ -25,9 +25,42 @@ export function getWebViewBridge(): WebViewBridge | null {
   return w.chrome?.webview ?? null;
 }
 
+/**
+ * Version du schéma des réglages persistés, indépendante de `APP_VERSION`.
+ * À incrémenter à chaque évolution de structure et à accompagner d'une entrée
+ * dans `SETTINGS_MIGRATIONS`.
+ */
+export const SETTINGS_SCHEMA_VERSION = 2;
+
+/**
+ * Table de migrations cumulatives : la clé est la version de départ, la valeur
+ * transforme des réglages de cette version vers la suivante.
+ * `1 → 2` est une migration identitaire (aucun renommage de champ pour l'instant),
+ * conservée pour disposer du point d'accroche dès la première évolution réelle.
+ */
+const SETTINGS_MIGRATIONS: Record<number, (raw: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (raw) => ({ ...raw }),
+};
+
+/**
+ * Applique les migrations de schéma d'une version connue vers `SETTINGS_SCHEMA_VERSION`.
+ * Une version future (supérieure à la version courante) n'est pas migrée : le
+ * chargement reste tolérant et la validation champ par champ fait le tri.
+ */
+export function migrateSavedSettings(raw: Record<string, unknown>, fromVersion: number): Record<string, unknown> {
+  let current = raw;
+  for (let version = fromVersion; version < SETTINGS_SCHEMA_VERSION; version += 1) {
+    const migrate = SETTINGS_MIGRATIONS[version];
+    if (!migrate) break;
+    current = migrate(current);
+  }
+  return current;
+}
+
 export function serializeSettings(cfg: BacConfig): string {
   return JSON.stringify(
     {
+      schemaVersion: SETTINGS_SCHEMA_VERSION,
       version: APP_VERSION,
       printer: cfg.printer,
       customPrinters: cfg.customPrinters,
@@ -77,7 +110,12 @@ function parseSavedPrinter(raw: unknown): PrinterSpec | null {
 
 export function parseSavedSettings(raw: unknown): BacConfig | null {
   if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Record<string, unknown>;
+  const rawObj = raw as Record<string, unknown>;
+  const schemaVersion =
+    typeof rawObj.schemaVersion === 'number' && Number.isFinite(rawObj.schemaVersion)
+      ? rawObj.schemaVersion
+      : 1;
+  const obj = migrateSavedSettings(rawObj, schemaVersion);
   const hasPayload = Boolean(obj.params) || typeof obj.width === 'number' || typeof obj.shape === 'string';
   if (!hasPayload) return null;
 
@@ -109,7 +147,7 @@ export function parseSavedSettings(raw: unknown): BacConfig | null {
     ...params,
     printer,
     customPrinters,
-    splitEnabled: Boolean(obj.splitEnabled),
+    splitEnabled: typeof obj.splitEnabled === 'boolean' ? obj.splitEnabled : INITIAL_CONFIG.splitEnabled,
     splitAxis,
     splitPosition: clamp(rawSplit, -splitLimit, splitLimit),
     keyClearance: typeof obj.keyClearance === 'number' && Number.isFinite(obj.keyClearance)

@@ -2,6 +2,26 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.5.8] — 2026-12-07
+
+### Découpe
+- **Maillage non fermé refusé avant découpe** : `splitClosedMesh` contrôle le statut Manifold du bac, des deux pièces issues du plan et des unions de clés. Un maillage invalide lève « Maillage non fermé (…) : découpe annulée » au lieu de produire un export douteux.
+- **Clés manquantes signalées** : la découpe retourne `{ parts, keyStatus, notice }`. Quand aucune clé ne peut être ancrée (paroi trop fine, plan trop près du bord), le panneau Découpe affiche « Coupe lisse : aucune clé ne peut être ancrée à ce plan… » au lieu de laisser croire à une coupe à clés.
+- **Tests** : rejet d'un maillage ouvert, coupe lisse sans clé (paroi de 1 mm), statut des clés sur le cas nominal, deux axes conservés.
+
+### Robustesse de l'interface
+- **Génération protégée** : une exception de `generateBinTriangles` conserve le dernier maillage valide (vue 3D, stats et exports restent cohérents), affiche un bandeau d'erreur persistant avec « Réinitialiser les paramètres », et bloque les trois exports tant que la géométrie échoue.
+- **Filet de sécurité global** : `ErrorBoundary` autour de l'application — écran de secours avec *Recharger l'application* et *Réinitialiser les réglages* au lieu d'une page blanche.
+- **Stats de secours** : au tout premier rendu en échec, `computeMeshStats(INITIAL_CONFIG, [])` garde la barre d'état et le pré-vol cohérents.
+
+### Réglages persistés
+- **Schéma versionné** : `SETTINGS_SCHEMA_VERSION = 2`, écrit dans `config/settings.json` (EXE) et le stockage du navigateur, lu au chargement et migré par une table cumulative (`SETTINGS_MIGRATIONS`). Un fichier sans version est traité comme v1 ; une version future est chargée avec validation tolérante.
+- **Validation stricte** : `splitEnabled` n'accepte plus qu'un booléen ; chaque champ invalide retombe individuellement sur sa valeur par défaut, sans invalider le reste.
+
+### Tests et outillage
+- **Étanchéité du maillage** : nouveau `geometry.watertight.test.ts` — 14 configurations (4 préréglages, 3 formes, cloisons 2×2 et 3×1, bec verseur, empilable, dépouille/congé/lèvre/cotes intérieures, 360³, 10³) passées au vrai noyau Manifold. Toutes fermées : aucune union booléenne des cloisons n'est nécessaire, le risque est couvert par un test.
+- Suite complète : 6 fichiers, 104 tests. Bundle hors-ligne et copies Pages régénérés.
+
 ## [1.5.7] — 2026-12-01
 
 ### Lisibilité

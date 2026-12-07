@@ -90,7 +90,7 @@ describe('manifoldSplit', () => {
 
     it('coupe sur X autour de l’origine et ferme les deux moitiés', async () => {
       const source = solid();
-      const [positive, negative] = await splitClosedMesh(source, 'x', 0, 20, 40);
+      const { parts: [positive, negative] } = await splitClosedMesh(source, 'x', 0, 20, 40);
 
       expect(positive.length).toBeGreaterThan(0);
       expect(negative.length).toBeGreaterThan(0);
@@ -127,7 +127,7 @@ describe('manifoldSplit', () => {
 
     it('coupe sur Y autour de l’origine et ferme les deux moitiés', async () => {
       const source = solid();
-      const [positive, negative] = await splitClosedMesh(source, 'y', 0, 20, 30);
+      const { parts: [positive, negative] } = await splitClosedMesh(source, 'y', 0, 20, 30);
 
       expect(await checkClosedMesh(positive)).toEqual({
         closed: true,
@@ -152,7 +152,7 @@ describe('manifoldSplit', () => {
 
     it('respecte une position de coupe décentrée', async () => {
       const source = solid();
-      const [positive, negative] = await splitClosedMesh(source, 'x', 10, 20, 40);
+      const { parts: [positive, negative] } = await splitClosedMesh(source, 'x', 10, 20, 40);
 
       expect(bounds(positive, 0)[0]).toBeCloseTo(10, 6);
       expect(bounds(negative, 0)[1]).toBeCloseTo(10, 6);
@@ -176,7 +176,16 @@ describe('manifoldSplit', () => {
       expect((await checkClosedMesh(source)).closed).toBe(true);
 
       for (const [axis, span] of [['x', 100], ['y', 80]] as const) {
-        const [first, second] = await splitClosedMesh(source, axis, 0, 60, span);
+        const { parts: [first, second], keyStatus, notice } = await splitClosedMesh(
+          source,
+          axis,
+          0,
+          60,
+          span,
+        );
+        // Paroi assez épaisse des deux côtés : les deux clés sont ancrées, sans avertissement.
+        expect(keyStatus).toBe('both');
+        expect(notice).toBeNull();
         expect(await checkClosedMesh(first)).toEqual({
           closed: true,
           message: 'Maillage fermé et orienté.',
@@ -192,6 +201,41 @@ describe('manifoldSplit', () => {
         expect(sum).toBeGreaterThan(reference);
         expect(Math.abs(sum - reference) / reference).toBeLessThan(0.02);
       }
+    });
+
+    it('refuse un maillage ouvert avant de découper', async () => {
+      // Une face retirée : le maillage n'est pas une variété fermée, la découpe doit être refusée
+      // plutôt que produire un export invalide en silence.
+      const open = solid().slice(0, 11);
+      await expect(splitClosedMesh(open, 'x', 0, 20, 40)).rejects.toThrow(/fermé/i);
+    });
+
+    it('signale une coupe lisse quand aucune clé ne peut être ancrée', async () => {
+      // Paroi de 1 mm : sous KEY_WALL_MARGIN (0,8) + MIN_KEY_EMBED (0,4), aucune clé ne peut
+      // être ancrée. La découpe doit rester possible, mais avec un avertissement explicite.
+      const source = [
+        ...box(-50, -40, 0, 50, 40, 60),
+        ...box(-49, -39, 1, 49, 39, 59, true),
+      ];
+      expect((await checkClosedMesh(source)).closed).toBe(true);
+
+      const { parts: [first, second], keyStatus, notice } = await splitClosedMesh(source, 'x', 0, 60, 100);
+      expect(keyStatus).toBe('none');
+      expect(notice).not.toBeNull();
+      expect(notice).toMatch(/Coupe lisse/);
+      // Coupe lisse : les deux pièces restent non vides et fermées.
+      expect(first.length).toBeGreaterThan(0);
+      expect(second.length).toBeGreaterThan(0);
+      expect(await checkClosedMesh(first)).toEqual({
+        closed: true,
+        message: 'Maillage fermé et orienté.',
+      });
+      expect(await checkClosedMesh(second)).toEqual({
+        closed: true,
+        message: 'Maillage fermé et orienté.',
+      });
+      const sum = signedVolume(first) + signedVolume(second);
+      expect(Math.abs(sum - signedVolume(source)) / signedVolume(source)).toBeLessThan(0.02);
     });
 
     it('refuse un plan qui ne traverse pas le bac', async () => {

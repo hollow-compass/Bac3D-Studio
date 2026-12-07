@@ -42,6 +42,7 @@ export interface SplitPanelState {
   separated: boolean;
   loading: boolean;
   error: string;
+  notice: string | null;
   hasPreview: boolean;
   onToggle: (value: boolean) => void;
   onAxis: (axis: 'x' | 'y') => void;

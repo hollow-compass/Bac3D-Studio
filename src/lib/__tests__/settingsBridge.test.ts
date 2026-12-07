@@ -5,7 +5,7 @@ import {
   PRESETS,
   type BacConfig,
 } from '../types';
-import { loadInitialConfig, parseSavedSettings, serializeSettings } from '../settingsBridge';
+import { loadInitialConfig, parseSavedSettings, serializeSettings, SETTINGS_SCHEMA_VERSION } from '../settingsBridge';
 
 const validConfig: BacConfig = {
   ...INITIAL_CONFIG,
@@ -189,6 +189,127 @@ describe('settingsBridge — champs absents ou inconnus', () => {
   it.each([null, undefined, 42, 'texte', [], {}])('ignore une charge utile invalide (%s)', (raw) => {
     expect(() => parseSavedSettings(raw)).not.toThrow();
     expect(parseSavedSettings(raw)).toBeNull();
+  });
+});
+
+describe('settingsBridge — version de schéma et migrations', () => {
+  it('écrit la version de schéma en plus de la version applicative', () => {
+    const json = JSON.parse(serializeSettings(validConfig)) as Record<string, unknown>;
+    expect(json.schemaVersion).toBe(SETTINGS_SCHEMA_VERSION);
+    expect(typeof json.version).toBe('string');
+  });
+
+  it('charge un fichier legacy sans schemaVersion', () => {
+    const legacy = {
+      version: '1.5.7',
+      printer: 'bambu-a1',
+      splitEnabled: true,
+      splitAxis: 'y',
+      splitPosition: 12.5,
+      keyClearance: 0.35,
+      filamentColor: '#10b981',
+      params: { ...PRESETS.resin_default, width: 180 },
+    };
+    const restored = parseSavedSettings(legacy);
+    expect(restored).not.toBeNull();
+    expect(restored!.printer).toBe('bambu-a1');
+    expect(restored!.width).toBe(180);
+    expect(restored!.splitEnabled).toBe(true);
+    expect(restored!.splitAxis).toBe('y');
+    expect(restored!.splitPosition).toBe(12.5);
+    expect(restored!.keyClearance).toBe(0.35);
+    expect(restored!.filamentColor).toBe('#10b981');
+  });
+
+  it('charge un fichier d’une version de schéma future sans lever ni perdre les champs connus', () => {
+    const future = {
+      schemaVersion: 99,
+      version: '9.9.9',
+      printer: 'bambu-a1',
+      splitEnabled: true,
+      params: { ...PRESETS.resin_default, width: 180, length: 150 },
+    };
+    let restored: BacConfig | null = null;
+    expect(() => {
+      restored = parseSavedSettings(future);
+    }).not.toThrow();
+    expect(restored).not.toBeNull();
+    expect(restored!.printer).toBe('bambu-a1');
+    expect(restored!.width).toBe(180);
+    expect(restored!.length).toBe(150);
+    expect(restored!.splitEnabled).toBe(true);
+  });
+
+  it.each(['deux', null, undefined, {}, []])('traite un schemaVersion corrompu (%s) comme la version 1', (schemaVersion) => {
+    const restored = parseSavedSettings({
+      schemaVersion,
+      version: '1.5.7',
+      printer: 'bambu-a1',
+      params: { ...PRESETS.resin_default, width: 180 },
+    });
+    expect(restored).not.toBeNull();
+    expect(restored!.printer).toBe('bambu-a1');
+    expect(restored!.width).toBe(180);
+  });
+
+  it('conserve les paramètres et la version de schéma lors d’un aller-retour', () => {
+    const serialized = serializeSettings(validConfig);
+    const raw = JSON.parse(serialized) as Record<string, unknown>;
+    expect(raw.schemaVersion).toBe(SETTINGS_SCHEMA_VERSION);
+    const restored = parseSavedSettings(raw);
+    expect(restored).not.toBeNull();
+    for (const field of serializedFields) {
+      expect(restored![field]).toEqual(validConfig[field]);
+    }
+    expect((JSON.parse(serializeSettings(restored!)) as Record<string, unknown>).schemaVersion).toBe(SETTINGS_SCHEMA_VERSION);
+  });
+});
+
+describe('settingsBridge — validation stricte des champs', () => {
+  it('accepte un splitEnabled booléen', () => {
+    const restored = parseSavedSettings({ params: PRESETS.resin_default, splitEnabled: true });
+    expect(restored!.splitEnabled).toBe(true);
+    const disabled = parseSavedSettings({ params: PRESETS.resin_default, splitEnabled: false });
+    expect(disabled!.splitEnabled).toBe(false);
+  });
+
+  it.each([
+    ['chaîne', 'true'],
+    ['nombre', 1],
+    ['null', null],
+    ['objet', {}],
+  ])('rejette un splitEnabled de type inattendu (%s) et retombe sur la valeur par défaut', (_label, splitEnabled) => {
+    const restored = parseSavedSettings({
+      params: PRESETS.resin_default,
+      splitEnabled,
+      printer: 'bambu-a1',
+    });
+    expect(restored!.splitEnabled).toBe(INITIAL_CONFIG.splitEnabled);
+    // Le reste du fichier reste exploitable.
+    expect(restored!.printer).toBe('bambu-a1');
+  });
+
+  it('un champ corrompu isolé n’invalide pas les autres', () => {
+    const restored = parseSavedSettings({
+      params: { ...PRESETS.resin_default, width: 180 },
+      printer: 42,
+      splitEnabled: 'true',
+      filamentColor: '#10b981',
+    });
+    expect(restored).not.toBeNull();
+    expect(restored!.printer).toBe(INITIAL_CONFIG.printer);
+    expect(restored!.splitEnabled).toBe(INITIAL_CONFIG.splitEnabled);
+    expect(restored!.width).toBe(180);
+    expect(restored!.filamentColor).toBe('#10b981');
+  });
+
+  it('borne toujours splitPosition autour du plan de coupe', () => {
+    const restored = parseSavedSettings({
+      params: { ...PRESETS.resin_default, width: 200, dimensionMode: 'outer' },
+      splitAxis: 'x',
+      splitPosition: 10000,
+    });
+    expect(restored!.splitPosition).toBe(99);
   });
 });
 

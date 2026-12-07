@@ -1,8 +1,38 @@
 # Notes de version — Bac3D Studio
 
-Toutes les notes de version du projet dans un seul document, de la v1.0 à la version courante (v1.5.7). L'historique technique complet — dépendances, outillage, chantiers internes — reste dans [CHANGELOG.md](./CHANGELOG.md).
+Toutes les notes de version du projet dans un seul document, de la v1.0 à la version courante (v1.5.8). L'historique technique complet — dépendances, outillage, chantiers internes — reste dans [CHANGELOG.md](./CHANGELOG.md).
 
 Une version reprend les réglages enregistrés et les fichiers produits par la précédente, sauf mention contraire explicite.
+
+## v1.5.8 — 2026-12-07
+
+Correctifs de robustesse. **Aucune modification de géométrie ni de format d'export** : les fichiers produits et les réglages enregistrés restent compatibles.
+
+### La découpe ne peut plus produire une pièce invalide
+
+Si le maillage n'était pas fermé, la découpe partait quand même : l'export pouvait contenir des pièces inutilisables, sans le moindre message. Elle s'arrête désormais sur une explication — « Maillage non fermé : découpe annulée » — et contrôle aussi les deux pièces issues du plan et les clés qu'elle ajoute.
+
+### Les clés manquantes sont annoncées
+
+Sur une paroi trop fine, ou un plan trop près du bord, l'application renonçait silencieusement aux clés trapézoïdales : vous exportiez une coupe droite en croyant assembler deux pièces à clés. Le panneau Découpe indique maintenant « Coupe lisse : aucune clé ne peut être ancrée à ce plan ».
+
+### Une erreur ne fige plus l'application
+
+Une géométrie impossible à calculer laissait une page blanche, avec un design inaccessible. Le dernier modèle valide reste affiché, un bandeau explique l'erreur et propose de rétablir les réglages d'usine ; les exports sont bloqués tant que la géométrie échoue. En dernier recours, un écran de secours permet de recharger l'application ou de réinitialiser les réglages.
+
+### Réglages enregistrés versionnés
+
+`config/settings.json` (exécutable Windows) et le stockage du navigateur portent désormais une version de schéma. Les fichiers existants sont relus tels quels ; les prochaines évolutions de structure pourront migrer la configuration au lieu de la perdre au premier changement de format.
+
+### Comment c'est vérifié
+
+La suite unitaire couvre désormais l'étanchéité du maillage sur 14 configurations (préréglages, trois formes, cloisons, bec verseur, empilable, cotes extrêmes), la découpe sur les deux axes, le rejet d'un maillage ouvert et la migration des réglages. Total : 104 tests, compilation TypeScript sans erreur, bundle hors-ligne et copie de présentation identiques au bit près.
+
+### Compatibilité
+
+Aucune action de votre part. La version web installable et le pack portable Windows restent fournis comme avant.
+
+---
 
 ## v1.5.7 — 2026-12-01
 

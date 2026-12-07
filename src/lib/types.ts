@@ -87,12 +87,36 @@ export interface ChangelogEntry {
   sections: readonly ChangelogSection[];
 }
 
-export const APP_VERSION = '1.5.7';
+export const APP_VERSION = '1.5.8';
 export const CONFIG_LS_SETTINGS_KEY = 'bac3d_studio_settings_v1';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.5.7', date: '2026-12-01', tag: 'Actuelle', sections: [
+    version: '1.5.8', date: '2026-12-07', tag: 'Actuelle', sections: [
+      {
+        title: 'Découpe',
+        items: [
+          'Un maillage non fermé est refusé avant la découpe : plus d’export de pièces invalides en silence.',
+          'Quand aucune clé ne peut être ancrée, le panneau Découpe l’annonce (« coupe lisse ») au lieu de laisser croire à une coupe à clés.',
+        ],
+      },
+      {
+        title: 'Robustesse',
+        items: [
+          'Une erreur de génération conserve le dernier maillage valide, affiche un bandeau et propose de rétablir les réglages ; l’export est bloqué.',
+          'Un écran de secours remplace la page blanche en cas d’erreur inattendue : recharger ou réinitialiser les réglages.',
+        ],
+      },
+      {
+        title: 'Réglages',
+        items: [
+          'Les réglages enregistrés portent une version de schéma : les prochaines évolutions migreront la configuration au lieu de la perdre.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '1.5.7', date: '2026-12-01', sections: [
       {
         title: 'Lisibilité',
         items: [

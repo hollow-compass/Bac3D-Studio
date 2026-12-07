@@ -1,5 +1,5 @@
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftRight, Box, CheckCircle2, Download, RotateCcw } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, Box, CheckCircle2, Download, RotateCcw } from 'lucide-react';
 const BinViewport3D = lazy(() => import('./components/BinViewport3D').then((m) => ({ default: m.BinViewport3D })));
 import { ChangelogModal } from './components/ChangelogModal';
 import { ExportDialog, PreflightItem } from './components/ExportDialog';
@@ -58,6 +58,7 @@ interface SplitJobParams {
 interface SplitPreviewMeta extends SplitJobParams {
   parts: [Triangle[], Triangle[]];
   layout: SplitLayout;
+  notice: string | null;
 }
 
 export default function App() {
@@ -77,6 +78,7 @@ export default function App() {
   const [customForm, setCustomForm] = useState(false);
   const [customDraft, setCustomDraft] = useState({ manufacturer: '', name: '', x: '220', y: '220', z: '250' });
   const [splitPreview, setSplitPreview] = useState<[Triangle[], Triangle[]] | null>(null);
+  const [splitPreviewNotice, setSplitPreviewNotice] = useState<string | null>(null);
   const [splitPreviewLoading, setSplitPreviewLoading] = useState(false);
   const [splitPreviewError, setSplitPreviewError] = useState('');
   const [splitPreviewSeparated, setSplitPreviewSeparated] = useState(true);
@@ -172,8 +174,26 @@ export default function App() {
     }, 2800);
   };
 
-  const triangles = useMemo(
-    () => generateBinTriangles(config),
+  // Garde-fou de génération : une exception de `generateBinTriangles` ne doit jamais blanchir la
+  // page. On conserve le dernier maillage valide pour que la vue 3D, les stats et les exports ne
+  // partent jamais d'un maillage vide.
+  const lastValidTrianglesRef = useRef<Triangle[]>([]);
+  const mesh = useMemo<{ triangles: Triangle[]; error: string | null }>(
+    () => {
+      try {
+        const next = generateBinTriangles(config);
+        lastValidTrianglesRef.current = next;
+        return { triangles: next, error: null };
+      } catch (error) {
+        return {
+          triangles: lastValidTrianglesRef.current,
+          error:
+            error instanceof Error && error.message
+              ? error.message
+              : 'La géométrie n’a pas pu être calculée avec ces paramètres.',
+        };
+      }
+    },
     [
       config.shape,
       config.dimensionMode,
@@ -196,15 +216,23 @@ export default function App() {
     ],
   );
 
+  const triangles = mesh.triangles;
+  const meshError = mesh.error;
+
+  // Stats de secours (calculées une seule fois) pour le tout premier rendu, si aucun maillage
+  // valide n'existe encore : la barre d'état et le pré-vol restent cohérents.
+  const fallbackStats = useMemo(() => computeMeshStats(INITIAL_CONFIG, []), []);
+
   // Le viewport three.js ne reconstruit son maillage qu'à priorité basse : pendant un glissement,
   // les géométries intermédiaires sont fusionnées au lieu d'être toutes construites.
   // Les exports et la découpe utilisent `triangles`, toujours à jour.
   const viewportTriangles = useDeferredValue(triangles);
 
   const stats = useMemo(
-    () => computeMeshStats(config, triangles),
+    () => (triangles.length === 0 ? fallbackStats : computeMeshStats(config, triangles)),
     [
       triangles,
+      fallbackStats,
       config.printer,
       config.shape,
       config.dimensionMode,
@@ -275,14 +303,15 @@ export default function App() {
       next.clearance,
       next.draftAngle,
     )
-      .then((parts) => {
+      .then((result) => {
         if (splitJobRef.current.generation !== generation) return;
         // Une demande plus récente attend : on garde l'aperçu précédent (pas de clignotement)
         // et on ne construit pas un maillage déjà périmé.
         if (splitJobRef.current.pending) return;
-        const layout = layoutSplitParts(parts, next.axis);
-        splitPreviewMetaRef.current = { ...next, parts, layout };
-        setSplitPreview(parts);
+        const layout = layoutSplitParts(result.parts, next.axis);
+        splitPreviewMetaRef.current = { ...next, parts: result.parts, layout, notice: result.notice };
+        setSplitPreview(result.parts);
+        setSplitPreviewNotice(result.notice);
         setSplitPreviewError('');
       })
       .catch((error: unknown) => {
@@ -290,6 +319,7 @@ export default function App() {
         // Seule une erreur fait disparaître l'aperçu.
         splitPreviewMetaRef.current = null;
         setSplitPreview(null);
+        setSplitPreviewNotice(null);
         setSplitPreviewError(error instanceof Error ? error.message : 'Impossible de calculer cette coupe.');
       })
       .finally(() => {
@@ -314,6 +344,7 @@ export default function App() {
       clearSplitTimer();
       splitPreviewMetaRef.current = null;
       setSplitPreview(null);
+      setSplitPreviewNotice(null);
       setSplitPreviewError('');
       setSplitPreviewLoading(false);
       return;
@@ -330,6 +361,7 @@ export default function App() {
       draftAngle: config.draftAngle,
     };
     setSplitPreviewLoading(true);
+    setSplitPreviewNotice(null);
     scheduleSplitRun(SPLIT_DEBOUNCE_MS);
   }, [config.splitEnabled, config.splitAxis, effectiveSplitPosition, config.keyClearance, config.draftAngle, triangles, stats.baseL, stats.baseW, stats.height]);
 
@@ -479,6 +511,12 @@ export default function App() {
     notify('Paramètres réinitialisés', 'Configuration Coulure Résine Époxy restaurée');
   };
 
+  /** Sortie de secours quand la génération échoue : retour aux réglages d'usine, persistés. */
+  const handleResetGenerationError = () => {
+    handleResetAll();
+    persistSettingsNow(INITIAL_CONFIG);
+  };
+
   /** Ouvre le dialogue de pré-vol et attend la décision explicite de l'utilisateur. */
   const askConfirm = (options: {
     title: string;
@@ -491,6 +529,18 @@ export default function App() {
     });
 
   const confirmExport = async (): Promise<boolean> => {
+    // Aucun export tant que la géométrie n'a pas pu être générée : on bloquerait l'utilisateur
+    // sur un maillage périmé ou vide sans qu'il comprenne pourquoi.
+    if (meshError) {
+      await askConfirm({
+        title: 'Export bloqué',
+        subtitle: 'La géométrie n’a pas pu être générée avec les paramètres actuels : aucun export n’est possible avant correction.',
+        items: [{ label: 'Génération', detail: meshError, level: 'block' }],
+        confirmLabel: 'Fermer',
+      });
+      return false;
+    }
+
     // Une seule passe, sans allocation temporaire (`tri.flat()` allouait 9 nombres par triangle).
     let invalid = 0;
     let degenerate = 0;
@@ -595,8 +645,9 @@ export default function App() {
         parts = cached.parts;
         layout = cached.layout;
       } else {
-        parts = await splitClosedMesh(triangles, axis, effectiveSplitPosition, stats.height, span, config.keyClearance, config.draftAngle);
-        layout = layoutSplitParts(parts, axis);
+        const result = await splitClosedMesh(triangles, axis, effectiveSplitPosition, stats.height, span, config.keyClearance, config.draftAngle);
+        parts = result.parts;
+        layout = layoutSplitParts(result.parts, axis);
       }
       if (layout.width > activePrinter.x + 0.01 || layout.length > activePrinter.y + 0.01) {
         const proceed = await askConfirm({
@@ -636,6 +687,7 @@ export default function App() {
     separated: splitPreviewSeparated,
     loading: splitPreviewLoading,
     error: splitPreviewError,
+    notice: splitPreviewNotice,
     hasPreview: splitPreview !== null,
     onToggle: (value) => setConfig((prev) => ({ ...prev, splitEnabled: value })),
     onAxis: (axis) => setConfig((prev) => ({ ...prev, splitAxis: axis, splitPosition: 0 })),
@@ -791,6 +843,25 @@ export default function App() {
         />
 
         <main className="flex-1 flex flex-col min-w-0 md:overflow-hidden max-md:pb-16">
+          {meshError && (
+            <div
+              role="alert"
+              className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rose-500/40 bg-rose-500/10 px-3 sm:px-5 py-2"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-300" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-rose-200">Géométrie impossible à générer</p>
+                <p className="text-[0.75rem] text-rose-100/80 break-words">{meshError}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleResetGenerationError}
+                className="shrink-0 rounded-lg border border-rose-400/40 bg-rose-500/15 px-2.5 py-1.5 text-[0.75rem] font-semibold text-rose-100 transition-colors hover:bg-rose-500/25 cursor-pointer"
+              >
+                Réinitialiser les paramètres
+              </button>
+            </div>
+          )}
           <Suspense fallback={<div className="flex-1 min-h-[380px] flex items-center justify-center text-slate-400">Chargement de la vue 3D…</div>}><BinViewport3D
             config={config}
             triangles={viewportTriangles}

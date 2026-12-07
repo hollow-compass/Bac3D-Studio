@@ -118,6 +118,21 @@ function localWallExtent(
   return sorted.length >= 2 ? { outer: sorted[0], inner: sorted[1] } : null;
 }
 
+/** État des clés d'assemblage réellement posées par la découpe. */
+export type KeyStatus = 'both' | 'single' | 'none';
+
+/** Résultat de `splitClosedMesh` : les deux pièces et l'état des clés d'assemblage. */
+export interface SplitResult {
+  parts: [Triangle[], Triangle[]];
+  keyStatus: KeyStatus;
+  notice: string | null;
+}
+
+const NOTICE_NO_KEY =
+  'Coupe lisse : aucune clé ne peut être ancrée à ce plan (paroi trop fine ou plan trop près du bord).';
+const NOTICE_SINGLE_KEY =
+  'Une seule clé a pu être ancrée : la seconde manque de matière de ce côté du plan.';
+
 export async function splitClosedMesh(
   triangles: Triangle[],
   axis: SplitAxis,
@@ -126,13 +141,32 @@ export async function splitClosedMesh(
   span: number,
   clearance = INITIAL_CONFIG.keyClearance,
   draftDeg = 0,
-): Promise<[Triangle[], Triangle[]]> {
+): Promise<SplitResult> {
   const kernel = await getKernel();
   const mesh = indexedMesh(kernel, triangles);
-  const solid = new kernel.Manifold(mesh);
+  let solid: any;
   try {
+    // Un maillage ouvert ne doit jamais partir en découpe : Manifold le signalerait plus tard
+    // (ou exporterait une pièce invalide en silence). On refuse explicitement.
+    try {
+      solid = new kernel.Manifold(mesh);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'erreur du noyau';
+      throw new Error(`Maillage non fermé (${detail}) : découpe annulée.`);
+    }
+    const meshStatus = solid.status();
+    if (meshStatus !== 'NoError') {
+      throw new Error(`Maillage non fermé (${meshStatus}) : découpe annulée.`);
+    }
+
     const [positive, negative] = solid.splitByPlane(axis === 'x' ? [1, 0, 0] : [0, 1, 0], position);
     try {
+      const posStatus = positive.status();
+      const negStatus = negative.status();
+      const splitStatus = posStatus !== 'NoError' ? posStatus : negStatus;
+      if (splitStatus !== 'NoError') {
+        throw new Error(`La coupe a produit un maillage invalide (${splitStatus}) : découpe annulée.`);
+      }
       const keyZ = Math.max(3, Math.min(height - 8, height * 0.55));
       const tanDraft = Math.tan(((Number.isFinite(draftDeg) ? draftDeg : 0) * Math.PI) / 180);
       const keyHalfAtPlane = (KEY_WIDTH_AT_PLANE + clearance) / 2;
@@ -176,7 +210,7 @@ export async function splitClosedMesh(
         const first = extract(positive);
         const second = extract(negative);
         if (!first.length || !second.length) throw new Error('Le plan de coupe doit traverser le bac.');
-        return [first, second];
+        return { parts: [first, second], keyStatus: 'none', notice: NOTICE_NO_KEY };
       }
 
       const makeKey = (female: boolean, tangent: number) => {
@@ -204,14 +238,25 @@ export async function splitClosedMesh(
       const cavityUnion = kernel.Manifold.union(femaleKeys);
       const keyedNegative = kernel.Manifold.difference(negative, cavityUnion);
       try {
+        const keyStatus: KeyStatus = centers.length >= 2 ? 'both' : 'single';
+        const maleStatus = maleUnion.status();
+        const negativeStatus = keyedNegative.status();
+        const keyedStatus = maleStatus !== 'NoError' ? maleStatus : negativeStatus;
+        if (keyedStatus !== 'NoError') {
+          throw new Error(`Les clés ont produit un maillage invalide (${keyedStatus}) : découpe annulée.`);
+        }
         const first = extract(maleUnion);
         const second = extract(keyedNegative);
         if (!first.length || !second.length) throw new Error('Le plan de coupe doit traverser le bac.');
-        return [first, second];
+        return {
+          parts: [first, second],
+          keyStatus,
+          notice: keyStatus === 'both' ? null : NOTICE_SINGLE_KEY,
+        };
       } finally {
         maleUnion.delete(); cavityUnion.delete(); keyedNegative.delete();
         maleKeys.forEach((key: any) => key.delete()); femaleKeys.forEach((key: any) => key.delete());
       }
     } finally { positive.delete(); negative.delete(); }
-  } finally { solid.delete(); mesh.delete?.(); }
+  } finally { solid?.delete?.(); mesh.delete?.(); }
 }
