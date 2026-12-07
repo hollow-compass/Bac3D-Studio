@@ -1,0 +1,16 @@
+# Fichiers exécutés par Windows : fins de ligne CRLF obligatoires
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binaires : jamais de conversion
+*.ico binary
+*.exe binary
+*.png binary
+*.jpg binary
+*.stl binary
+*.3mf binary
+
+# Bundles compilés : hors statistiques de langage (sinon le dépôt s'affiche « HTML »)
+public/Bac3D_Studio_Offline.html linguist-vendored
+docs/application.html            linguist-vendored

@@ -2,6 +2,15 @@
 
 Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée résine époxy et les bacs de rangement imprimés en 3D, livré en application web et en **exécutable Windows portable 100 % hors-ligne** (WebView2 natif High-DPI).
 
+[![Version](https://img.shields.io/github/v/release/hollow-compass/Bac3D-Studio?label=version)](https://github.com/hollow-compass/Bac3D-Studio/releases/latest)
+![Licence : MIT](https://img.shields.io/badge/code-MIT-blue)
+![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D6)
+![Hors-ligne](https://img.shields.io/badge/r%C3%A9seau-aucun-lightgrey)
+
+**Version courante :** voir le badge ci-dessus (toujours aligné sur la dernière release).
+
+**Site du projet :** [hollowcompass.dev](https://hollowcompass.dev/)
+
 ![Vue 3D de Bac3D Studio : bac rectangulaire affiché sur son plateau, avec ses cotes de construction](docs/images/vue-3d.jpg)
 
 ## Fonctionnalités
@@ -26,6 +35,9 @@ Téléchargez la [dernière release GitHub](https://github.com/hollow-compass/Ba
 - `Creer_Bac3D_Portable.bat` — le compilateur du pack, pour recompiler l’EXE depuis les sources.
 
 L’EXE s’appuie sur le runtime Microsoft Edge WebView2, préinstallé sur Windows 11 et sur la plupart des Windows 10 ; s’il est absent, le lanceur bascule sur le navigateur installé. La compilation par le `.bat` fait exception à l’usage hors-ligne : elle télécharge le pont WebView2 depuis NuGet, donc elle demande une connexion — l’EXE produit, lui, fonctionne sans réseau.
+
+L’exécutable n’est pas signé : Windows SmartScreen peut demander une confirmation au
+premier lancement. Vérifiez l’empreinte SHA-256 ci-dessous avant d’exécuter le fichier.
 
 **Vérifier l’intégrité du téléchargement** (PowerShell, dans le dossier de l’EXE) :
 
@@ -60,6 +72,25 @@ npm run codemap          # Régénère codemap.md
 - [RELEASE_NOTES.md](./RELEASE_NOTES.md) — notes de version réunies dans un document unique, de la `v1.0` à la version courante.
 - Navigation dans le code — `codemap.md`, carte générée localement par `node scripts/generate-codemap.cjs` (`npm run codemap`) et volontairement non versionnée.
 - [AGENTS.md](./AGENTS.md) — consignes de développement (commandes, pièges vérifiés, vérification).
+
+## Ce que l’outil ne fait pas
+
+- **Pas de pré-slicer** : l’application ne tranche pas, n’ajoute pas de supports et ne
+  garantit pas qu’une pièce s’imprime — elle produit un `.STL` / `.3MF` que le trancheur
+  arrange, oriente et valide.
+- **Pas de certification d’impression** : le contrôle avant export vérifie le maillage
+  fermé, les coordonnées finies, les triangles dégénérés et la compatibilité plateau ;
+  il ne constitue pas une garantie de solidité ni d’aptitude à un usage donné.
+- **Pas de compte ni de réseau** : aucune donnée collectée, aucune ressource distante.
+
+## Contribuer et signaler un problème
+
+Les rapports de bogues et les demandes passent par les
+[issues GitHub](https://github.com/hollow-compass/Bac3D-Studio/issues). Les pull requests
+sont examinées au cas par cas, sans engagement de délai.
+
+Pour un problème de sécurité, ne publiez pas les détails dans une issue publique :
+contactez le mainteneur depuis son [profil GitHub](https://github.com/hollow-compass).
 
 ## Licence
 
