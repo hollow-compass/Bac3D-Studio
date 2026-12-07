@@ -17,7 +17,7 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 
 ## Utilisation rapide (Windows)
 
-Lancez `release/Bac3D_Studio_v1.5.7.exe` (dernière version compilée) — aucune installation ni connexion internet requise. S'il est absent du dossier `release/` (artefacts non versionnés), régénérez le pack avec `npm run prepare-release`.
+Lancez `release/Bac3D_Studio_v1.5.7.exe` (dernière version compilée) — aucune installation ni connexion internet requise. Le téléchargement officiel est la [release GitHub v1.5.7](https://github.com/hollow-compass/Bac3D-Studio/releases/latest) ; s'il est absent du dossier `release/` (artefacts non versionnés), régénérez le pack avec `npm run prepare-release`.
 
 ## Développement & build
 
