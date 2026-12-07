@@ -65,43 +65,58 @@ export function DimensionStrip({
             : `${stats.baseL.toFixed(1)} × ${stats.baseW.toFixed(1)} × ${stats.height.toFixed(1)} mm`}
         </p>
       )}
-      <div className="grid grid-cols-[1fr_auto_1.7fr] gap-1">
-        <div className="flex rounded-lg border border-cad-border bg-slate-950/60 p-0.5">
-          {([
-            { id: 'outer', text: 'Extérieur', title: 'Cotes extérieures à la base' },
-            { id: 'inner', text: 'Intérieur', title: 'Cotes intérieures utiles (pièce coulée)' },
-          ] as const).map(({ id, text, title }) => (
-            <button
-              key={id}
-              type="button"
-              title={title}
-              onClick={() => onDimensionModeChange(id)}
-              className={`flex-1 rounded-md px-1 py-1 text-[0.6875rem] font-semibold transition-colors duration-150 cursor-pointer ${
-                config.dimensionMode === id ? 'bg-sky-500 text-slate-950' : 'text-slate-500 hover:text-slate-200'
-              }`}
-            >
-              {text}
-            </button>
-          ))}
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2">
+          <span className="w-12 shrink-0 text-[0.625rem] uppercase tracking-wide text-slate-500">Cotes</span>
+          <div
+            role="group"
+            aria-label="Cotes extérieures ou intérieures"
+            className="flex flex-1 rounded-lg border border-cad-border bg-slate-950/60 p-0.5"
+          >
+            {([
+              { id: 'outer', text: 'Extérieur', title: 'Cotes extérieures à la base' },
+              { id: 'inner', text: 'Intérieur', title: 'Cotes intérieures utiles (pièce coulée)' },
+            ] as const).map(({ id, text, title }) => (
+              <button
+                key={id}
+                type="button"
+                title={title}
+                aria-pressed={config.dimensionMode === id}
+                onClick={() => onDimensionModeChange(id)}
+                className={`flex-1 rounded-md px-1 py-1 text-[0.6875rem] font-semibold transition-colors duration-150 cursor-pointer ${
+                  config.dimensionMode === id ? 'bg-sky-500 text-slate-950' : 'text-slate-500 hover:text-slate-200'
+                }`}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
         </div>
-        <span className="self-center text-[0.6875rem] text-slate-600">·</span>
-        <div className="flex rounded-lg border border-cad-border bg-slate-950/60 p-0.5">
-          {([
-            { id: 'rect', text: 'Rectangulaire' },
-            { id: 'square', text: 'Carré' },
-            { id: 'round', text: 'Rond' },
-          ] as const).map(({ id, text }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onShapeChange(id)}
-              className={`flex-1 rounded-md px-1 py-1 text-[0.6875rem] font-semibold transition-colors duration-150 cursor-pointer ${
-                config.shape === id ? 'bg-prusa-500 text-white' : 'text-slate-500 hover:text-slate-200'
-              }`}
-            >
-              {text}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <span className="w-12 shrink-0 text-[0.625rem] uppercase tracking-wide text-slate-500">Forme</span>
+          <div
+            role="group"
+            aria-label="Forme du bac"
+            className="flex flex-1 rounded-lg border border-cad-border bg-slate-950/60 p-0.5"
+          >
+            {([
+              { id: 'rect', text: 'Rectangulaire' },
+              { id: 'square', text: 'Carré' },
+              { id: 'round', text: 'Rond' },
+            ] as const).map(({ id, text }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={config.shape === id}
+                onClick={() => onShapeChange(id)}
+                className={`flex-1 rounded-md px-1 py-1 text-[0.6875rem] font-semibold transition-colors duration-150 cursor-pointer ${
+                  config.shape === id ? 'bg-prusa-500 text-white' : 'text-slate-500 hover:text-slate-200'
+                }`}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, SlidersHorizontal } from 'lucide-react';
 import {
   BacConfig,
   DimensionMode,
@@ -14,7 +14,7 @@ import { ResinSection } from './inspector/ResinSection';
 import { ShapeSection } from './inspector/ShapeSection';
 import { SplitSection } from './inspector/SplitSection';
 import { WallsSection } from './inspector/WallsSection';
-import { SectionRail, SECTION_LABELS } from './SectionRail';
+import { SectionTabs, SECTION_LABELS } from './SectionTabs';
 
 export type NumericParamKey =
   | 'cornerRadius'
@@ -83,8 +83,8 @@ export function InspectorPanel({
 
   return (
     <aside
-      className={`w-full md:w-[23.75rem] xl:w-[26.5rem] shrink-0 flex max-md:flex-col bg-cad-panel border-b md:border-b-0 md:border-r border-cad-border min-h-0 max-md:fixed max-md:inset-x-0 max-md:bottom-8 max-md:z-40 max-md:overflow-hidden max-md:rounded-t-2xl max-md:border max-md:border-b-0 max-md:shadow-2xl max-md:transition-[max-height] max-md:duration-200 ${
-        sheetOpen ? 'max-md:max-h-[62vh]' : 'max-md:max-h-[4.25rem]'
+      className={`w-full md:w-[23.75rem] xl:w-[26.5rem] shrink-0 flex flex-col bg-cad-panel border-b md:border-b-0 md:border-r border-cad-border min-h-0 max-md:fixed max-md:inset-x-0 max-md:bottom-8 max-md:z-40 max-md:overflow-hidden max-md:rounded-t-2xl max-md:border max-md:border-b-0 max-md:shadow-2xl max-md:transition-[max-height] max-md:duration-200 ${
+        sheetOpen ? 'max-md:max-h-[62vh]' : 'max-md:max-h-[5.5rem]'
       }`}
     >
       {/* Poignée de la feuille basse (mobile uniquement) */}
@@ -103,15 +103,14 @@ export function InspectorPanel({
         )}
       </button>
 
-      <SectionRail
-        active={section}
-        onSelect={(next) => {
-          setSection(next);
-          setSheetOpen(true);
-        }}
-      />
-      <div className={`flex-1 min-w-0 flex flex-col min-h-0 ${sheetOpen ? '' : 'max-md:hidden'}`}>
-        <div className="shrink-0 border-b border-cad-border">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className={`shrink-0 ${sheetOpen ? '' : 'max-md:hidden'}`}>
+          <div className="hidden md:flex items-center gap-2 border-b border-cad-border px-3 py-2">
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden="true" />
+            <h2 className="text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-300">
+              Réglages du bac
+            </h2>
+          </div>
           <PresetChips config={config} onApplyPreset={onApplyPreset} />
           <DimensionStrip
             config={config}
@@ -121,8 +120,24 @@ export function InspectorPanel({
             onDimensionChange={onDimensionChange}
           />
         </div>
-        <div className="overflow-y-auto min-h-0 flex-1 p-3 space-y-3">
-          <div hidden={section !== 'shape'}>
+
+        <SectionTabs
+          active={section}
+          onSelect={(next) => {
+            setSection(next);
+            setSheetOpen(true);
+          }}
+        />
+
+        <div className={`min-h-0 flex-1 space-y-3 overflow-y-auto p-3 ${sheetOpen ? '' : 'max-md:hidden'}`}>
+          <div
+            id="panel-shape"
+            role="tabpanel"
+            aria-labelledby="tab-shape"
+            tabIndex={0}
+            hidden={section !== 'shape'}
+            className="focus-visible:outline-none"
+          >
             <ShapeSection
               config={config}
               stats={stats}
@@ -131,20 +146,48 @@ export function InspectorPanel({
               onToggleStackable={onToggleStackable}
             />
           </div>
-          <div hidden={section !== 'walls'}>
+          <div
+            id="panel-walls"
+            role="tabpanel"
+            aria-labelledby="tab-walls"
+            tabIndex={0}
+            hidden={section !== 'walls'}
+            className="focus-visible:outline-none"
+          >
             <WallsSection config={config} onNumericParam={onNumericParam} />
           </div>
-          <div hidden={section !== 'resin'}>
+          <div
+            id="panel-resin"
+            role="tabpanel"
+            aria-labelledby="tab-resin"
+            tabIndex={0}
+            hidden={section !== 'resin'}
+            className="focus-visible:outline-none"
+          >
             <ResinSection
               config={config}
               stats={stats}
               onNumericParam={onNumericParam}
             />
           </div>
-          <div hidden={section !== 'dividers'}>
+          <div
+            id="panel-dividers"
+            role="tabpanel"
+            aria-labelledby="tab-dividers"
+            tabIndex={0}
+            hidden={section !== 'dividers'}
+            className="focus-visible:outline-none"
+          >
             <DividersSection config={config} onNumericParam={onNumericParam} />
           </div>
-          <div hidden={section !== 'split'}>
+          <div
+            id="panel-split"
+            role="tabpanel"
+            aria-labelledby="tab-split"
+            tabIndex={0}
+            hidden={section !== 'split'}
+            className="focus-visible:outline-none"
+          >
             <SplitSection split={split} />
           </div>
         </div>
