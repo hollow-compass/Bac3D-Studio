@@ -2,18 +2,20 @@
 
 Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée résine époxy et les bacs de rangement imprimés en 3D, livré en application web et en **exécutable Windows portable 100 % hors-ligne** (WebView2 natif High-DPI).
 
+![Vue 3D de Bac3D Studio : bac rectangulaire affiché sur son plateau, avec ses cotes de construction](docs/images/vue-3d.jpg)
+
 ## Fonctionnalités
 
 - **Formes & géométrie paramétrique** : Rectangulaire, Carré ou Rond, mode cotes **Extérieures / Intérieures (`Ext. / Int.`)**, rayon de coins, angle de dépouille, rebord supérieur, chanfrein 1re couche et **congé intérieur au fond** (`0–10 mm`).
 - **Options métier** : bec verseur lisse (mode Rond), pied empilable à **45° sans supports** et compartiments internes à hauteur de cloisons réglable (`25–100 %`).
 - **Calculateur résine (mL)** : estimation de capacité utile par intégration adaptative et niveau de coulée réglable (`10–100 %`).
-- **Catalogue d'imprimantes** : modèles Prusa, Bambu Lab, Creality, Anycubic, Elegoo, QIDI et Sovol, ainsi que modèles personnalisés persistants.
-- **Scène 3D interactive** : plateau et limites XYZ selon l'imprimante, vues rapides (`Iso`, `Dessus`, `Face`, `Côté`), transparence, filaire et cotation 3D.
-- **Contrôle avant export** : quatre points vérifiés (maillage fermé, coordonnées finies, triangles dégénérés, compatibilité plateau) ; un maillage ouvert **bloque** l'export.
+- **Catalogue d’imprimantes** : modèles Prusa, Bambu Lab, Creality, Anycubic, Elegoo, QIDI et Sovol, ainsi que modèles personnalisés persistants.
+- **Scène 3D interactive** : plateau et limites XYZ selon l’imprimante, vues rapides (`Iso`, `Dessus`, `Face`, `Côté`), transparence, filaire et cotation 3D.
+- **Contrôle avant export** : quatre points vérifiés (maillage fermé, coordonnées finies, triangles dégénérés, compatibilité plateau) ; un maillage ouvert **bloque** l’export.
 - **Découpe** : deux pièces à clés trapézoïdales, axe X ou Y, position du plan et jeu des clés ajustables ; exports 3MF et ZIP de STL par pièce.
 - **Exports** : `.3MF` centré sur le plateau sélectionné et `.STL` binaire.
 - **Version web installable (PWA)** : installation depuis le navigateur et fonctionnement hors ligne après la première visite (service worker, précache) ; mise à jour proposée via `Recharger` / `ignorer`, jamais imposée.
-- **Portable Windows** : exécutable autonome, rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans un dossier `config/` créé à côté de l'exécutable. Le pack de la version courante se prépare avec `npm run prepare-release`, puis l'EXE se compile avec `release/Creer_Bac3D_Portable.bat` — cette compilation télécharge le pont WebView2 depuis NuGet et demande donc une connexion ; l'EXE produit, lui, reste hors-ligne. `release/` ne contient que des artefacts locaux, volontairement non versionnés.
+- **Portable Windows** : exécutable autonome, rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans un dossier `config/` créé à côté de l’exécutable. Le pack de la version courante se prépare avec `npm run prepare-release`, puis l’EXE se compile avec `release/Creer_Bac3D_Portable.bat` — cette compilation télécharge le pont WebView2 depuis NuGet et demande donc une connexion ; l’EXE produit, lui, reste hors-ligne. `release/` ne contient que des artefacts locaux, volontairement non versionnés.
 
 ## Utilisation rapide (Windows)
 
@@ -21,18 +23,18 @@ Téléchargez la [dernière release GitHub](https://github.com/hollow-compass/Ba
 
 - `Bac3D_Studio_v1.5.7.exe` — application portable, aucune installation ;
 - `Bac3D_Studio.html` — application 3D autonome dans un seul fichier, à ouvrir dans un navigateur ;
-- `Creer_Bac3D_Portable.bat` — le compilateur du pack, pour recompiler l'EXE depuis les sources.
+- `Creer_Bac3D_Portable.bat` — le compilateur du pack, pour recompiler l’EXE depuis les sources.
 
-L'EXE s'appuie sur le runtime Microsoft Edge WebView2, préinstallé sur Windows 11 et sur la plupart des Windows 10 ; s'il est absent, le lanceur bascule sur le navigateur installé. La compilation par le `.bat` fait exception à l'usage hors-ligne : elle télécharge le pont WebView2 depuis NuGet, donc elle demande une connexion — l'EXE produit, lui, fonctionne sans réseau.
+L’EXE s’appuie sur le runtime Microsoft Edge WebView2, préinstallé sur Windows 11 et sur la plupart des Windows 10 ; s’il est absent, le lanceur bascule sur le navigateur installé. La compilation par le `.bat` fait exception à l’usage hors-ligne : elle télécharge le pont WebView2 depuis NuGet, donc elle demande une connexion — l’EXE produit, lui, fonctionne sans réseau.
 
-**Vérifier l'intégrité du téléchargement** (PowerShell, dans le dossier de l'EXE) :
+**Vérifier l’intégrité du téléchargement** (PowerShell, dans le dossier de l’EXE) :
 
 ```powershell
 Get-FileHash .\Bac3D_Studio_v1.5.7.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
-Les deux empreintes doivent être identiques. `SHA256SUMS.txt` est écrit par `npm run checksums`, à lancer **après** chaque compilation de l'EXE (il signale un exécutable plus ancien que les sources).
+Les deux empreintes doivent être identiques. `SHA256SUMS.txt` est écrit par `npm run checksums`, à lancer **après** chaque compilation de l’EXE (il signale un exécutable plus ancien que les sources).
 
 ## Développement & build
 
@@ -48,7 +50,7 @@ npm run build            # Bundle hors-ligne + build de production dist/
 npm run preview          # Aperçu du build de production
 npm run clean            # Supprime dist/
 npm run prepare-release  # Prépare le pack release/ (bundle, .bat, LISEZMOI.txt, notes)
-npm run checksums        # Écrit release/SHA256SUMS.txt (après compilation de l'EXE)
+npm run checksums        # Écrit release/SHA256SUMS.txt (après compilation de l’EXE)
 npm run codemap          # Régénère codemap.md
 ```
 
@@ -67,8 +69,8 @@ texte de la licence — voir [LICENSE](./LICENSE). Le périmètre exact, ce que 
 couvre pas, est décrit dans [NOTICE.md](./NOTICE.md).
 
 Les fichiers que tu génères — modèles `.STL` / `.3MF`, découpes et objets imprimés —
-t'appartiennent ; cette licence ne pose aucune condition sur leur usage, leur vente ou
-leur diffusion. Les ressources tierces restent sous leurs licences d'origine ; le nom, le
+t’appartiennent ; cette licence ne pose aucune condition sur leur usage, leur vente ou
+leur diffusion. Les ressources tierces restent sous leurs licences d’origine ; le nom, le
 logo et les marques Bac3D-Studio ne sont pas couverts.
 
 Le détail des bibliothèques, polices et ressources tierces embarquées est dans

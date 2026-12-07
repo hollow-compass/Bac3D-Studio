@@ -4,7 +4,8 @@
   "license": "MIT",
   "version": "1.5.7",
   "author": "Hollow Compass",
-  "description": "Générateur paramétrique STL / 3MF pour résine époxy et imprimantes FDM multi-fabricants",
+  "description": "Générateur paramétrique STL / 3MF pour moules de coulée résine époxy et bacs de rangement, en web et en exécutable Windows portable 100 % hors-ligne.",
+  "homepage": "https://github.com/hollow-compass/Bac3D-Studio",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000",
