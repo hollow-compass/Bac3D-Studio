@@ -1,8 +1,28 @@
 # Notes de version — Bac3D Studio
 
-Toutes les notes de version du projet dans un seul document, de la v1.0 à la version courante (v1.5.8). L'historique technique complet — dépendances, outillage, chantiers internes — reste dans [CHANGELOG.md](./CHANGELOG.md).
+Toutes les notes de version du projet dans un seul document, de la v1.0 à la version courante (v1.5.9). L'historique technique complet — dépendances, outillage, chantiers internes — reste dans [CHANGELOG.md](./CHANGELOG.md).
 
 Une version reprend les réglages enregistrés et les fichiers produits par la précédente, sauf mention contraire explicite.
+
+## v1.5.9 — 2026-12-07
+
+Clarification de l'interface. **Aucune modification de géométrie, d'export ni de format de réglages** : les fichiers produits et les réglages enregistrés restent compatibles.
+
+### La colonne de gauche dit enfin ce qu'elle est
+
+Cinq icônes sans texte occupaient le bord du panneau : il fallait survoler chacune pour deviner où se cachaient les parois, la résine ou la découpe. Le panneau porte maintenant un en-tête « Réglages du bac », et les cinq sections sont des onglets nommés — Forme, Parois, Résine, Cloisons, Découpe — qui conservent l'icône tout en affichant le libellé.
+
+### Les deux bascules anonymes deviennent des lignes libellées
+
+« Extérieur / Intérieur » et « Rectangulaire / Carré / Rond » se partageaient une seule ligne séparée par un point médian, sans dire ce qu'elles réglaient. Elles sont désormais introduites par « Cotes » et « Forme », chacune sur sa ligne.
+
+### Utilisable au clavier
+
+Les onglets suivent la sémantique ARIA de tabulation : sélection annoncée, panneau associé, navigation par les flèches et par Début/Fin. Les bascules et les préréglages exposent leur état pressé aux lecteurs d'écran.
+
+### Comment c'est vérifié
+
+Compilation TypeScript sans erreur, 104 tests unitaires au vert, build Vite complet, bundle hors-ligne et copie de présentation identiques au bit près. Les cinq onglets et la feuille basse mobile ont été contrôlés dans le navigateur, à 1 000 × 700 et 390 × 820.
 
 ## v1.5.8 — 2026-12-07
 

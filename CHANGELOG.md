@@ -2,6 +2,14 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.5.9] — 2026-12-07
+
+### Interface
+- **Colonne de gauche explicite** : en-tête « Réglages du bac » et onglets horizontaux libellés (Forme, Parois, Résine, Cloisons, Découpe) à la place du rail d'icônes muettes ; l'infobulle conserve le libellé long.
+- **Bascules nommées** : « Cotes » (Extérieur/Intérieur) et « Forme » (Rectangulaire/Carré/Rond) remplacent deux segments anonymes séparés par un point médian.
+- **Accessibilité** : sémantique de tabulation (`tablist`/`tab`/`tabpanel`), `aria-selected`, `aria-controls`, tabindex glissant (une seule tabulation active) et navigation clavier ←/→/Début/Fin ; `role=group` et `aria-pressed` sur les bascules et les préréglages.
+- **Divers** : « Modèles prêts à l'emploi » remplace « 1 clic ». Bundle hors-ligne et copie Pages régénérés.
+
 ## [1.5.8] — 2026-12-07
 
 ### Découpe

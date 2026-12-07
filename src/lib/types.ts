@@ -87,12 +87,24 @@ export interface ChangelogEntry {
   sections: readonly ChangelogSection[];
 }
 
-export const APP_VERSION = '1.5.8';
+export const APP_VERSION = '1.5.9';
 export const CONFIG_LS_SETTINGS_KEY = 'bac3d_studio_settings_v1';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.5.8', date: '2026-12-07', tag: 'Actuelle', sections: [
+    version: '1.5.9', date: '2026-12-07', tag: 'Actuelle', sections: [
+      {
+        title: 'Interface',
+        items: [
+          'La colonne de gauche s’annonce : en-tête « Réglages du bac » et onglets nommés (Forme, Parois, Résine, Cloisons, Découpe) à la place des icônes muettes.',
+          'Les bascules anonymes deviennent deux lignes libellées : « Cotes » (Extérieur/Intérieur) et « Forme » (Rectangulaire/Carré/Rond).',
+          'Onglets accessibles au clavier (flèches, Début/Fin) avec une sémantique ARIA de tabulation.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '1.5.8', date: '2026-12-07', sections: [
       {
         title: 'Découpe',
         items: [
