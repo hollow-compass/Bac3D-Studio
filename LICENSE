@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
----
-
-## Périmètre (français)
-
-Le texte MIT ci-dessus couvre le **code source** de Bac3D-Studio. Il ne couvre pas les
-ressources tierces (bibliothèques, polices, textures, données), qui restent sous leurs
-licences d'origine, ni le nom, le logo ou les marques de Bac3D-Studio.
-
-Les fichiers que tu génères avec l'application — modèles `.STL` / `.3MF`, découpes et objets imprimés — t'appartiennent ; cette licence ne pose aucune condition sur leur usage, leur vente ou leur diffusion.

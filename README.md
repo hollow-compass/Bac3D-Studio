@@ -45,7 +45,8 @@ npm run codemap          # Régénère codemap.md
 
 Le code de Bac3D-Studio est sous **licence MIT** : usage, modification et redistribution
 autorisés, y compris commercialement, avec conservation de la mention de copyright et du
-texte de la licence — voir [LICENSE](./LICENSE).
+texte de la licence — voir [LICENSE](./LICENSE). Le périmètre exact, ce que la licence ne
+couvre pas, est décrit dans [NOTICE.md](./NOTICE.md).
 
 Les fichiers que tu génères — modèles `.STL` / `.3MF`, découpes et objets imprimés —
 t'appartiennent ; cette licence ne pose aucune condition sur leur usage, leur vente ou
