@@ -18,6 +18,7 @@ copyIfDifferent(path.join(root, 'release', 'Bac3D_Studio.ico'), path.join(releas
 copyIfDifferent(path.join(root, 'CHANGELOG.md'), path.join(releaseDir, 'CHANGELOG.md'));
 copyIfDifferent(releaseNotes, path.join(releaseDir, path.basename(releaseNotes)));
 copyIfDifferent(path.join(root, 'LICENSE'), path.join(releaseDir, 'LICENSE'));
+copyIfDifferent(path.join(root, 'NOTICE.md'), path.join(releaseDir, 'NOTICE.md'));
 copyIfDifferent(path.join(root, 'THIRD_PARTY.md'), path.join(releaseDir, 'THIRD_PARTY.md'));
 
 const jsOutDir = path.join(releaseDir, '.packager-esm');
