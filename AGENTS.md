@@ -12,7 +12,7 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 ## Git
 
 - Branche `main`, remote `origin` = `github.com/hollow-compass/Bac3D-Studio` (public). Identité en config **locale** du dépôt (`git config user.name` / `user.email`), pas en global.
-- Chaque version livrée est publiée en **GitHub Release** : tag annoté `v<version>` + `Bac3D_Studio_v<version>.exe`, `Bac3D_Studio.html`, `Creer_Bac3D_Portable.bat`, `LISEZMOI.txt`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `LICENSE`, `NOTICE.md`, `THIRD_PARTY.md`. `release/` reste ignoré par Git.
+- Chaque version livrée est publiée en **GitHub Release** : tag annoté `v<version>` + `Bac3D_Studio_v<version>.exe`, `SHA256SUMS.txt`, `Bac3D_Studio.html`, `Creer_Bac3D_Portable.bat`, `LISEZMOI.txt`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `LICENSE`, `NOTICE.md`, `THIRD_PARTY.md`. `release/` reste ignoré par Git.
 - `git` = MinGit portable (`%LOCALAPPDATA%\Programs\MinGit\cmd`) : absent du PATH des shells déjà ouverts, présent dans les nouveaux.
 - Jamais versionnés (`.gitignore`) : `node_modules/`, `dist/`, `release/`, `build/`, `coverage/`, `*.tsbuildinfo`, `codemap.md`.
 - `codemap.md` est **généré** : après une modif structurelle, `node scripts/generate-codemap.cjs --check` (exit 1 = carte périmée), régénérer — mais ne pas commiter la carte.
@@ -30,6 +30,7 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 | `npm run preview` | Aperçu de `dist/` |
 | `npm run clean` | Supprime `dist/` (`scripts/clean.mjs`, multiplateforme) |
 | `npm run prepare-release` | Prépare le pack `release/` (bundle, `.bat`, `LISEZMOI.txt`, notes, licence) |
+| `npm run checksums` | Écrit `release/SHA256SUMS.txt` — **après** compilation de l'EXE |
 | `npm run codemap` | Régénère `codemap.md` (alias de `node scripts/generate-codemap.cjs`) |
 
 ## Vérifications
@@ -42,7 +43,7 @@ Après un changement dans `manifoldSplit.ts` : vérifier en plus que la découpe
 
 ## Pièges vérifiés
 
-1. `release/` = artefacts production (EXE, html, icône, `config/settings.json`) — ne pas écraser à la main.
+1. `release/` = artefacts production (EXE, html, icône, `config/settings.json`) — ne pas écraser à la main. Après chaque compilation, `npm run checksums` régénère `release/SHA256SUMS.txt` ; le script signale un EXE plus ancien que les sources.
 2. Sur PowerShell de cet environnement, `npm`, `npx`, `head`, `tail`, `ls -la` cassés : utiliser `node <chemin>` directement.
 3. Ne pas désactiver le contrôle `checkClosedMesh` dans `App.confirmExport` sans vérifier manuellement la géométrie.
 4. Les deux copies hors-ligne (`public/Bac3D_Studio_Offline.html`, `docs/application.html`) sortent identiques du même `build` : comparer leur SHA-256 après un `build:portable`. `public/Bac3D_Studio_Offline.html` **est versionné** (contrairement à `dist/`) : après un build, commiter sa mise à jour. `docs/application.html` (copie destinée à GitHub Pages) est écrite par le même script — même règle.

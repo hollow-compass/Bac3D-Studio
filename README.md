@@ -19,6 +19,15 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 
 Lancez `release/Bac3D_Studio_v1.5.7.exe` (dernière version compilée) — aucune installation ni connexion internet requise. Le téléchargement officiel est la [release GitHub v1.5.7](https://github.com/hollow-compass/Bac3D-Studio/releases/latest) ; s'il est absent du dossier `release/` (artefacts non versionnés), régénérez le pack avec `npm run prepare-release`.
 
+**Vérifier l'intégrité du téléchargement** (PowerShell, depuis `release/`) :
+
+```powershell
+Get-FileHash .\Bac3D_Studio_v1.5.7.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+Les deux empreintes doivent être identiques. `release/SHA256SUMS.txt` est écrit par `npm run checksums`, à lancer **après** chaque compilation de l'EXE (il signale un exécutable plus ancien que les sources).
+
 ## Développement & build
 
 ```bash
@@ -33,6 +42,7 @@ npm run build            # Bundle hors-ligne + build de production dist/
 npm run preview          # Aperçu du build de production
 npm run clean            # Supprime dist/
 npm run prepare-release  # Prépare le pack release/ (bundle, .bat, LISEZMOI.txt, notes)
+npm run checksums        # Écrit release/SHA256SUMS.txt (après compilation de l'EXE)
 npm run codemap          # Régénère codemap.md
 ```
 
