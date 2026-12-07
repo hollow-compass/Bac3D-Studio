@@ -39,7 +39,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'],
         // Le build HTML autonome est un artefact separe : il ne doit pas etre precharge.
         globIgnores: ['**/Bac3D_Studio_Offline.html'],
         cleanupOutdatedCaches: true,
