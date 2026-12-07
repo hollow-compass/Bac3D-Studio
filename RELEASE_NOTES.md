@@ -184,7 +184,7 @@ Contrôles effectués sur 23 configurations (4 préréglages, les deux axes, par
 
 ### Documentation & outillage
 
-- Les recettes de recherche de `codemap.md` utilisent les extensions et les dossiers réellement présents dans le projet (fini `src\*.js` et le dossier `electron` inexistant) ; correction faite dans le moteur partagé `I:\IA Apps\.codemap\codemap-engine.cjs`, donc reprise par les autres projets à leur prochaine synchronisation.
+- Les recettes de recherche de `codemap.md` utilisent les extensions et les dossiers réellement présents dans le projet (fini `src\*.js` et le dossier `electron` inexistant) ; correction faite dans le moteur partagé du codemap, donc reprise par les autres projets à leur prochaine synchronisation.
 - `tsconfig.json` active `strict` (le code était déjà conforme).
 - `AGENTS.md` documente la nouvelle règle de positionnement des clés et les contrôles à faire après toute modification de `manifoldSplit.ts`.
 

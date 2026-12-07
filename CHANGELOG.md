@@ -65,7 +65,7 @@ Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fi
 - **Vérifications** : 23 configurations contrôlées (deux axes, presets, parois 0,8–2,2 mm, rond à 0/±20/±40 mm, coins r40, bec verseur, cloisons 3×3, empilable) — aucune clé hors paroi, aucun composant flottant, `intersection(piece1, piece2) = 0`.
 
 ### Documentation & outillage
-- **Recettes du codemap** : extensions et dossiers déduits du projet (fini `src\*.js` et le dossier `electron` inexistant) ; correction dans le moteur partagé `I:\IA Apps\.codemap\codemap-engine.cjs`, copie du projet identique au bit près.
+- **Recettes du codemap** : extensions et dossiers déduits du projet (fini `src\*.js` et le dossier `electron` inexistant) ; correction dans le moteur partagé du codemap, copie du projet identique au bit près.
 - **`tsconfig.json`** : `strict` activé (le code était déjà strict-clean) ; `public/Bac3D_Studio_Offline.html` documenté comme versionné.
 - **Documentation** : rôles `codemap.config.json` corrigés (plus de « poids » ni de champ « filament »), invariant de positionnement des clés réécrit, procédure de vérification de `manifoldSplit.ts` complétée dans `AGENTS.md`.
 
