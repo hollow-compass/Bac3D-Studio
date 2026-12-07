@@ -1,4 +1,4 @@
-# Bac3D Studio v1.5.7
+# Bac3D Studio
 
 Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée résine époxy et les bacs de rangement imprimés en 3D, livré en application web et en **exécutable Windows portable 100 % hors-ligne** (WebView2 natif High-DPI).
 
@@ -9,24 +9,30 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 - **Calculateur résine (mL)** : estimation de capacité utile par intégration adaptative et niveau de coulée réglable (`10–100 %`).
 - **Catalogue d'imprimantes** : modèles Prusa, Bambu Lab, Creality, Anycubic, Elegoo, QIDI et Sovol, ainsi que modèles personnalisés persistants.
 - **Scène 3D interactive** : plateau et limites XYZ selon l'imprimante, vues rapides (`Iso`, `Dessus`, `Face`, `Côté`), transparence, filaire et cotation 3D.
-- **Contrôle avant export** : compatibilité XYZ et validation Manifold du maillage ; confirmation explicite en cas d'alerte.
-- **Découpe** : deux pièces à clés trapézoïdales, axes X/Y, position et jeu ajustables ; exports 3MF et ZIP de STL par pièce.
+- **Contrôle avant export** : quatre points vérifiés (maillage fermé, coordonnées finies, triangles dégénérés, compatibilité plateau) ; un maillage ouvert **bloque** l'export.
+- **Découpe** : deux pièces à clés trapézoïdales, axe X ou Y, position du plan et jeu des clés ajustables ; exports 3MF et ZIP de STL par pièce.
 - **Exports** : `.3MF` centré sur le plateau sélectionné et `.STL` binaire.
 - **Version web installable (PWA)** : installation depuis le navigateur et fonctionnement hors ligne après la première visite (service worker, précache) ; mise à jour proposée via `Recharger` / `ignorer`, jamais imposée.
-- **Portable Windows** : exécutable autonome — **dernière version compilée** `Bac3D_Studio_v1.5.7.exe`, rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans `release/config/` ; le pack de la version courante se prépare avec `npm run prepare-release`, puis l'EXE se compile avec `release/Creer_Bac3D_Portable.bat`. `release/` ne contient que des artefacts locaux, volontairement non versionnés.
+- **Portable Windows** : exécutable autonome, rendu net **Per-Monitor DPI v2** et sauvegarde automatique dans un dossier `config/` créé à côté de l'exécutable. Le pack de la version courante se prépare avec `npm run prepare-release`, puis l'EXE se compile avec `release/Creer_Bac3D_Portable.bat` — cette compilation télécharge le pont WebView2 depuis NuGet et demande donc une connexion ; l'EXE produit, lui, reste hors-ligne. `release/` ne contient que des artefacts locaux, volontairement non versionnés.
 
 ## Utilisation rapide (Windows)
 
-Lancez `release/Bac3D_Studio_v1.5.7.exe` (dernière version compilée) — aucune installation ni connexion internet requise. Le téléchargement officiel est la [release GitHub v1.5.7](https://github.com/hollow-compass/Bac3D-Studio/releases/latest) ; s'il est absent du dossier `release/` (artefacts non versionnés), régénérez le pack avec `npm run prepare-release`.
+Téléchargez la [dernière release GitHub](https://github.com/hollow-compass/Bac3D-Studio/releases/latest). Elle contient :
 
-**Vérifier l'intégrité du téléchargement** (PowerShell, depuis `release/`) :
+- `Bac3D_Studio_v1.5.7.exe` — application portable, aucune installation ;
+- `Bac3D_Studio.html` — application 3D autonome dans un seul fichier, à ouvrir dans un navigateur ;
+- `Creer_Bac3D_Portable.bat` — le compilateur du pack, pour recompiler l'EXE depuis les sources.
+
+L'EXE s'appuie sur le runtime Microsoft Edge WebView2, préinstallé sur Windows 11 et sur la plupart des Windows 10 ; s'il est absent, le lanceur bascule sur le navigateur installé. La compilation par le `.bat` fait exception à l'usage hors-ligne : elle télécharge le pont WebView2 depuis NuGet, donc elle demande une connexion — l'EXE produit, lui, fonctionne sans réseau.
+
+**Vérifier l'intégrité du téléchargement** (PowerShell, dans le dossier de l'EXE) :
 
 ```powershell
 Get-FileHash .\Bac3D_Studio_v1.5.7.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
-Les deux empreintes doivent être identiques. `release/SHA256SUMS.txt` est écrit par `npm run checksums`, à lancer **après** chaque compilation de l'EXE (il signale un exécutable plus ancien que les sources).
+Les deux empreintes doivent être identiques. `SHA256SUMS.txt` est écrit par `npm run checksums`, à lancer **après** chaque compilation de l'EXE (il signale un exécutable plus ancien que les sources).
 
 ## Développement & build
 
@@ -48,9 +54,9 @@ npm run codemap          # Régénère codemap.md
 
 ## Documentation
 
-- [CHANGELOG.md](./CHANGELOG.md) — historique complet des versions (`v1.0` → `v1.5.7`).
-- [RELEASE_NOTES.md](./RELEASE_NOTES.md) — notes de version, de la `v1.0` à la `v1.5.7`, réunies dans un document unique (la `v1.5.7` traite de la lisibilité de l'interface sur grand écran).
-- [codemap.md](./codemap.md) — index de navigation du code (ancres `fichier:ligne`, structure des gros fichiers, contrat DOM, invariants métier). Généré par `node scripts/generate-codemap.cjs`.
+- [CHANGELOG.md](./CHANGELOG.md) — historique complet des versions.
+- [RELEASE_NOTES.md](./RELEASE_NOTES.md) — notes de version réunies dans un document unique, de la `v1.0` à la version courante.
+- Navigation dans le code — `codemap.md`, carte générée localement par `node scripts/generate-codemap.cjs` (`npm run codemap`) et volontairement non versionnée.
 - [AGENTS.md](./AGENTS.md) — consignes de développement (commandes, pièges vérifiés, vérification).
 
 ## Licence

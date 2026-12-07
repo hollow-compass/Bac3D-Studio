@@ -569,6 +569,8 @@ export function generateReadmeTxt(): string {
     '  Double-cliquez sur "Creer_Bac3D_Portable.bat".',
     `  Windows compile automatiquement "${exeFilename}" avec WebView2`,
     "  et l'application hors-ligne entierement embarquee a l'interieur.",
+    '  ATTENTION : cette compilation telecharge le pont WebView2 depuis',
+    "  NuGet, elle demande donc une connexion internet a ce moment precis.",
     '',
     'UTILISATION PORTABLE :',
     `  Une fois cree, "${exeFilename}" est 100% autonome.`,
