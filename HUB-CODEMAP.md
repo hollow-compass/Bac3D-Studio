@@ -1,13 +1,12 @@
 # Hub code-map (hors projet)
 
-Le moteur des code maps de cet atelier est partagé, dans le dossier parent du projet :
+Le moteur des code maps de cet atelier est partagé, dans le dossier parent :
 
     ..\.codemap\
 
-Ce dossier commence par un point et se trouve hors du projet : une recherche
-relative (`glob`, `grep`, `codemap/`, `../.codemap`) ne le trouve pas.
-**L'ouvrir par son chemin absolu** : les chemins ci-dessous sont relatifs au
-dossier parent de ce dépôt, à préfixer par son chemin absolu.
+Ce dossier commence par un point et se trouve hors du projet : les outils
+confinés à la racine du dépôt (`glob`, `grep`) ne l'atteignent pas.
+**L'ouvrir par son chemin absolu, ou depuis le dossier parent (`..`).**
 
 | Fichier | Rôle |
 |---|---|
@@ -24,5 +23,5 @@ dossier parent de ce dépôt, à préfixer par son chemin absolu.
 
 Après une modification structurelle :
 
-    npm run codemap
+    node scripts/generate-codemap.cjs
     node scripts/generate-codemap.cjs --check

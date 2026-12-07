@@ -28,7 +28,7 @@ Générateur paramétrique 3D **STL / 3MF** conçu pour les moules de coulée r�
 
 ## Utilisation rapide (Windows)
 
-Téléchargez la [dernière release GitHub](https://github.com/hollow-compass/Bac3D-Studio/releases/latest). Elle contient :
+Téléchargez la [dernière release GitHub](https://github.com/hollow-compass/Bac3D-Studio/releases/latest). Elle contient notamment :
 
 - `Bac3D_Studio_v1.5.7.exe` — application portable, aucune installation ;
 - `Bac3D_Studio.html` — application 3D autonome dans un seul fichier, à ouvrir dans un navigateur ;
@@ -81,7 +81,9 @@ npm run codemap          # Régénère codemap.md
 - **Pas de certification d’impression** : le contrôle avant export vérifie le maillage
   fermé, les coordonnées finies, les triangles dégénérés et la compatibilité plateau ;
   il ne constitue pas une garantie de solidité ni d’aptitude à un usage donné.
-- **Pas de compte ni de réseau** : aucune donnée collectée, aucune ressource distante.
+- **Pas de compte ni de réseau** : aucune donnée collectée. La page web charge deux polices
+  depuis Google Fonts (repli sur les polices système hors connexion) ; le bundle HTML
+  autonome et l’exécutable Windows ne demandent, eux, aucune ressource distante.
 
 ## Contribuer et signaler un problème
 
