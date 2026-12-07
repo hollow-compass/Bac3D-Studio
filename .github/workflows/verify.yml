@@ -9,7 +9,17 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Le dépôt est au format d'objet SHA-256. actions/checkout@v4 échoue dessus :
+      # son `git fetch origin <sha>` renvoie « couldn't find remote ref <sha> »
+      # (constaté sur le run #1). `git clone` négocie le format d'objet, puis on
+      # récupère la ref demandée par son nom et on détache le commit exact.
+      - name: Checkout (dépôt SHA-256)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --depth=1 origin "${GITHUB_REF}"
+          git checkout --detach "${GITHUB_SHA}"
       - uses: actions/setup-node@v4
         with:
           node-version: 26
