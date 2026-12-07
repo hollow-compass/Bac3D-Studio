@@ -26,6 +26,8 @@ npm install
 npm run dev              # Serveur de développement Vite (port 3000, localhost)
 npm run dev:lan          # Idem, mais accessible depuis le réseau local
 npm run lint             # Vérification TypeScript (tsc --noEmit)
+npm run test:unit        # Tests unitaires Vitest (src/**/*.test.ts)
+npm run verify           # Enchaîne lint, test:unit et build
 npm run build:portable   # Génère public/Bac3D_Studio_Offline.html + la copie Pages docs/application.html
 npm run build            # Bundle hors-ligne + build de production dist/
 npm run preview          # Aperçu du build de production

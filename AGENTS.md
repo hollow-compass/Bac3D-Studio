@@ -11,7 +11,7 @@ Générateur paramétrique STL/3MF pour résine époxy (coulis à moulage) et ba
 
 ## Git
 
-- Dépôt **local**, branche `main`, **aucune remote**. Identité en config **locale** du dépôt (`git config user.name` / `user.email`), pas en global.
+- Branche `main`, remote `origin` = `github.com/hollow-compass/Bac3D-Studio` (public). Identité en config **locale** du dépôt (`git config user.name` / `user.email`), pas en global.
 - `git` = MinGit portable (`%LOCALAPPDATA%\Programs\MinGit\cmd`) : absent du PATH des shells déjà ouverts, présent dans les nouveaux.
 - Jamais versionnés (`.gitignore`) : `node_modules/`, `dist/`, `release/`, `build/`, `coverage/`, `*.tsbuildinfo`, `codemap.md`.
 - `codemap.md` est **généré** : après une modif structurelle, `node scripts/generate-codemap.cjs --check` (exit 1 = carte périmée), régénérer — mais ne pas commiter la carte.
@@ -44,7 +44,7 @@ Après un changement dans `manifoldSplit.ts` : vérifier en plus que la découpe
 1. `release/` = artefacts production (EXE, html, icône, `config/settings.json`) — ne pas écraser à la main.
 2. Sur PowerShell de cet environnement, `npm`, `npx`, `head`, `tail`, `ls -la` cassés : utiliser `node <chemin>` directement.
 3. Ne pas désactiver le contrôle `checkClosedMesh` dans `App.confirmExport` sans vérifier manuellement la géométrie.
-4. `public/` et `dist/` produisent des bundles identiques (audit récent) — sinon resynchroniser par un `build`. `public/Bac3D_Studio_Offline.html` **est versionné** (contrairement à `dist/`) : après un build, commiter sa mise à jour. `docs/application.html` (copie servie par GitHub Pages) est écrite par le même script — même règle.
+4. Les deux copies hors-ligne (`public/Bac3D_Studio_Offline.html`, `docs/application.html`) sortent identiques du même `build` : comparer leur SHA-256 après un `build:portable`. `public/Bac3D_Studio_Offline.html` **est versionné** (contrairement à `dist/`) : après un build, commiter sa mise à jour. `docs/application.html` (copie destinée à GitHub Pages) est écrite par le même script — même règle.
 5. Le profil de clé doit rester **anti-horaire** : `CrossSection` rejette un contour horaire (aire nulle → prisme vide → union vide).
 6. Les clés sont positionnées sur la paroi extérieure **locale au plan de coupe** (`localWallExtent` dans `manifoldSplit.ts`) moins la demi-largeur de clé (jeu compris) moins `KEY_WALL_MARGIN` : la demi-empreinte globale `span / 2` ne vaut que pour une paroi plane, sinon la clé traverse ou quitte la paroi d'un bac rond ou d'un coin arrondi. Les clés sont omises quand l'ancrage est < `MIN_KEY_EMBED` (0,4 mm) et la clé mâle recouvre sa propre pièce de `KEY_ROOT_OVERLAP` (0,2 mm) : sans ces garde-fous, Manifold exporte des clés flottantes (`NoError` mais composants disjoints).
 7. Les notes de version forment un **document unique**, `RELEASE_NOTES.md` (racine, recopié dans `release/`) : en cas de bump, y insérer une section `## v<APP_VERSION> — <date>` en tête. Ne pas créer de fichier par version.
