@@ -1,5 +1,6 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Grid2X2 } from 'lucide-react';
+import { t } from '../../lib/i18n';
 import { BacConfig, PARAM_LIMITS } from '../../lib/types';
 import type { NumericParamKey } from '../InspectorPanel';
 import { SLIDER_COMMIT_DELAY_MS } from '../ParamSlider';
@@ -90,16 +91,16 @@ export function DividersSection({ config, onNumericParam }: DividersSectionProps
     <section className={`bg-cad-card border border-cad-border rounded-xl p-3.5 space-y-3 ${isRound ? 'opacity-45' : ''}`}>
       <SectionHeader
         Icon={Grid2X2}
-        title="Compartiments internes"
-        summary={isRound ? 'désactivés' : `${colsDraft}×${rowsDraft} · ${divHeightDraft} %`}
+        title={t('insp.dividers.title')}
+        summary={isRound ? t('insp.dividers.disabled') : `${colsDraft}×${rowsDraft} · ${divHeightDraft} %`}
       />
       {isRound && (
-        <p className="text-[0.75rem] text-slate-400">Le bac rond conserve un seul compartiment.</p>
+        <p className="text-[0.75rem] text-slate-400">{t('insp.dividers.roundNote')}</p>
       )}
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <label htmlFor="range-cols" className="text-slate-300">Colonnes (X)</label>
+            <label htmlFor="range-cols" className="text-slate-300">{t('insp.dividers.cols')}</label>
             <span className="font-mono tabular-nums font-semibold text-white">{colsDraft}</span>
           </div>
           <input
@@ -117,7 +118,7 @@ export function DividersSection({ config, onNumericParam }: DividersSectionProps
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <label htmlFor="range-rows" className="text-slate-300">Rangées (Y)</label>
+            <label htmlFor="range-rows" className="text-slate-300">{t('insp.dividers.rows')}</label>
             <span className="font-mono tabular-nums font-semibold text-white">{rowsDraft}</span>
           </div>
           <input
@@ -136,7 +137,7 @@ export function DividersSection({ config, onNumericParam }: DividersSectionProps
       </div>
       <div className={`space-y-1.5 border-t border-cad-border/70 pt-2 ${!hasDividers ? 'opacity-45' : ''}`}>
         <div className="flex items-center justify-between text-xs">
-          <label htmlFor="range-div-height" className="text-slate-300">Hauteur des cloisons</label>
+          <label htmlFor="range-div-height" className="text-slate-300">{t('insp.dividers.dividerHeight')}</label>
           <span className="font-mono tabular-nums font-semibold text-white">{divHeightDraft} %</span>
         </div>
         <input
@@ -153,7 +154,9 @@ export function DividersSection({ config, onNumericParam }: DividersSectionProps
         />
       </div>
       <p className="text-[0.6875rem] text-slate-500">
-        {isRound ? '1 compartiment (Rond)' : `${totalCases} ${totalCases > 1 ? 'cases' : 'case'} au total`}
+        {isRound
+          ? t('insp.dividers.singleCompartment')
+          : t(totalCases > 1 ? 'insp.dividers.countMany' : 'insp.dividers.countOne', { count: totalCases })}
       </p>
     </section>
   );

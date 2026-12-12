@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { BacConfig, DimensionMode, MeshStats, PARAM_LIMITS, ShapeType } from '../../lib/types';
 import { NumericInput } from '../NumericInput';
 
@@ -34,7 +35,7 @@ export function DimensionStrip({
     <section className="px-3 pb-3 space-y-2">
       <div className={`grid ${round ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5`}>
         {dimensions.map(({ axis, value, bounds, disabled }) => {
-          const caption = axis === 'width' ? (round ? 'Diamètre' : 'Largeur') : axis === 'length' ? 'Longueur' : 'Hauteur';
+          const caption = axis === 'width' ? (round ? t('insp.dim.diameter') : t('insp.dim.width')) : axis === 'length' ? t('insp.dim.length') : t('insp.dim.height');
           return (
             <label
               key={axis}
@@ -59,23 +60,23 @@ export function DimensionStrip({
         })}
       </div>
       {inner && (
-        <p className="truncate text-[0.6875rem] font-mono tabular-nums text-sky-300/80" title="Cotes utiles intérieures">
-          Cotes utiles · base ext. {round
+        <p className="truncate text-[0.6875rem] font-mono tabular-nums text-sky-300/80" title={t('insp.dim.innerDimsTitle')}>
+          {t('insp.dim.innerDimsPrefix')}{' '}{round
             ? `Ø${stats.baseW.toFixed(1)} × ${stats.height.toFixed(1)} mm`
             : `${stats.baseL.toFixed(1)} × ${stats.baseW.toFixed(1)} × ${stats.height.toFixed(1)} mm`}
         </p>
       )}
       <div className="space-y-1.5">
         <div className="flex items-center gap-2">
-          <span className="w-12 shrink-0 text-[0.625rem] uppercase tracking-wide text-slate-500">Cotes</span>
+          <span className="w-12 shrink-0 text-[0.625rem] uppercase tracking-wide text-slate-500">{t('insp.dim.cotes')}</span>
           <div
             role="group"
-            aria-label="Cotes extérieures ou intérieures"
+            aria-label={t('insp.dim.cotesAria')}
             className="flex flex-1 rounded-lg border border-cad-border bg-slate-950/60 p-0.5"
           >
             {([
-              { id: 'outer', text: 'Extérieur', title: 'Cotes extérieures à la base' },
-              { id: 'inner', text: 'Intérieur', title: 'Cotes intérieures utiles (pièce coulée)' },
+              { id: 'outer', text: t('insp.dim.outer'), title: t('insp.dim.outerTitle') },
+              { id: 'inner', text: t('insp.dim.inner'), title: t('insp.dim.innerTitle') },
             ] as const).map(({ id, text, title }) => (
               <button
                 key={id}
@@ -93,16 +94,16 @@ export function DimensionStrip({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-12 shrink-0 text-[0.625rem] uppercase tracking-wide text-slate-500">Forme</span>
+          <span className="w-12 shrink-0 text-[0.625rem] uppercase tracking-wide text-slate-500">{t('insp.dim.shape')}</span>
           <div
             role="group"
-            aria-label="Forme du bac"
+            aria-label={t('insp.dim.shapeAria')}
             className="flex flex-1 rounded-lg border border-cad-border bg-slate-950/60 p-0.5"
           >
             {([
-              { id: 'rect', text: 'Rectangulaire' },
-              { id: 'square', text: 'Carré' },
-              { id: 'round', text: 'Rond' },
+              { id: 'rect', text: t('insp.dim.shapeRect') },
+              { id: 'square', text: t('insp.dim.shapeSquare') },
+              { id: 'round', text: t('insp.dim.shapeRound') },
             ] as const).map(({ id, text }) => (
               <button
                 key={id}

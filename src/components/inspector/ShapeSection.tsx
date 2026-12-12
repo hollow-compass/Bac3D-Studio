@@ -1,4 +1,5 @@
 import { BookOpen, Box } from 'lucide-react';
+import { t } from '../../lib/i18n';
 import { BacConfig, MeshStats, PARAM_LIMITS } from '../../lib/types';
 import type { NumericParamKey } from '../InspectorPanel';
 import { ParamSlider } from '../ParamSlider';
@@ -26,12 +27,12 @@ export function ShapeSection({
       <section className="bg-cad-card border border-cad-border rounded-xl p-3.5 space-y-3">
         <SectionHeader
           Icon={Box}
-          title="Détails de la forme"
-          summary={isRound ? 'Rond' : config.shape === 'square' ? 'Carré' : 'Rectangle'}
+          title={t('insp.shape.details')}
+          summary={isRound ? t('insp.shape.round') : config.shape === 'square' ? t('insp.shape.square') : t('insp.shape.rect')}
         />
         <ParamSlider
           id="input-radius"
-          label="Rayon des coins"
+          label={t('insp.shape.cornerRadius')}
           value={config.cornerRadius}
           min={PARAM_LIMITS.cornerRadius.min}
           max={PARAM_LIMITS.cornerRadius.max}
@@ -47,8 +48,8 @@ export function ShapeSection({
             onClick={onToggleSpout}
             title={
               config.hasSpout && isRound && !stats.hasSpout
-                ? 'Hauteur utile insuffisante (≥ 8 mm requis pour le bec verseur)'
-                : 'Ajoute un bec verseur lisse en mode Rond'
+                ? t('insp.shape.spoutTooShort')
+                : t('insp.shape.spoutHint')
             }
             className={`rounded-lg border px-2 py-2 text-[0.75rem] font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               stats.hasSpout
@@ -59,18 +60,18 @@ export function ShapeSection({
             }`}
           >
             {stats.hasSpout
-              ? 'Bec verseur · Actif'
+              ? t('insp.shape.spoutActive')
               : config.hasSpout && isRound
-                ? 'Bec (H min.)'
-                : 'Bec verseur'}
+                ? t('insp.shape.spoutMin')
+                : t('insp.shape.spout')}
           </button>
           <button
             type="button"
             onClick={onToggleStackable}
             title={
               config.stackable && !stats.stackable
-                ? 'Dimensions insuffisantes pour un épaulement 45° sans supports'
-                : 'Épaulement 45° sans supports (met dépouille et rebord à 0)'
+                ? t('insp.shape.stackableTooSmall')
+                : t('insp.shape.stackableHint')
             }
             className={`rounded-lg border px-2 py-2 text-[0.75rem] font-semibold transition-colors duration-150 cursor-pointer ${
               stats.stackable
@@ -81,21 +82,21 @@ export function ShapeSection({
             }`}
           >
             {stats.stackable
-              ? 'Empilable · Actif'
+              ? t('insp.shape.stackableActive')
               : config.stackable
-                ? 'Empilable (taille min.)'
-                : 'Empilable'}
+                ? t('insp.shape.stackableMin')
+                : t('insp.shape.stackable')}
           </button>
         </div>
       </section>
       <section className="bg-cad-card/70 border border-cad-border rounded-xl p-3 space-y-2">
         <h3 className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
           <BookOpen className="h-3.5 w-3.5 text-sky-400" />
-          Guide rapide
+          {t('insp.shape.quickGuide')}
         </h3>
         <ol className="space-y-1.5 text-[0.6875rem] leading-relaxed text-slate-400">
-          <li><span className="mr-1.5 font-mono font-semibold text-prusa-400">01</span><strong className="text-slate-200">Exportation :</strong> préférez <span className="font-mono text-sky-300">.3MF</span> (centré plateau PrusaSlicer) ou <span className="font-mono text-sky-300">.STL</span> étanche, avec 4+ périmètres ou remplissage 100 %.</li>
-          <li><span className="mr-1.5 font-mono font-semibold text-emerald-400">02</span><strong className="text-slate-200">Démoulage résine :</strong> PP anti-adhérent, une dépouille <span className="font-mono text-emerald-300">≥ 5°</span> et un rebord supérieur facilitent le démoulage.</li>
+          <li><span className="mr-1.5 font-mono font-semibold text-prusa-400">01</span><strong className="text-slate-200">{t('insp.shape.guideExportTitle')}</strong>{t('insp.shape.guideExportPre')}<span className="font-mono text-sky-300">.3MF</span>{t('insp.shape.guideExportPost')}<span className="font-mono text-sky-300">.STL</span>{t('insp.shape.guideExportTail')}</li>
+          <li><span className="mr-1.5 font-mono font-semibold text-emerald-400">02</span><strong className="text-slate-200">{t('insp.shape.guideDemoldTitle')}</strong>{t('insp.shape.guideDemoldPre')}<span className="font-mono text-emerald-300">≥ 5°</span>{t('insp.shape.guideDemoldTail')}</li>
         </ol>
       </section>
     </>

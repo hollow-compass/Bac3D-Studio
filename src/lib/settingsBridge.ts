@@ -1,3 +1,4 @@
+import { getLang } from './i18n';
 import {
   APP_VERSION,
   BacConfig,
@@ -70,6 +71,7 @@ export function serializeSettings(cfg: BacConfig): string {
       keyClearance: cfg.keyClearance,
       filamentColor: cfg.filamentColor,
       activePreset: cfg.activePreset,
+      lang: cfg.lang,
       params: extractBacParams(cfg),
     },
     null,
@@ -155,6 +157,8 @@ export function parseSavedSettings(raw: unknown): BacConfig | null {
       : INITIAL_CONFIG.keyClearance,
     filamentColor,
     activePreset: isPresetKey(obj.activePreset) ? obj.activePreset : null,
+    // Un ancien fichier sans `lang` hérite de la langue déjà active (indice localStorage), pas de « fr ».
+    lang: obj.lang === 'en' || obj.lang === 'fr' ? obj.lang : getLang(),
   };
 }
 

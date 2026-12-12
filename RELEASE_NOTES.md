@@ -1,8 +1,28 @@
 # Notes de version — Bac3D Studio
 
-Toutes les notes de version du projet dans un seul document, de la v1.0 à la version courante (v1.5.9). L'historique technique complet — dépendances, outillage, chantiers internes — reste dans [CHANGELOG.md](./CHANGELOG.md).
+Toutes les notes de version du projet dans un seul document, de la v1.0 à la version courante (v1.6.0). L'historique technique complet — dépendances, outillage, chantiers internes — reste dans [CHANGELOG.md](./CHANGELOG.md).
 
 Une version reprend les réglages enregistrés et les fichiers produits par la précédente, sauf mention contraire explicite.
+
+## v1.6.0 — 2026-12-12
+
+Interface bilingue. **Aucune modification de géométrie, de format d'export ni de schéma de réglages** : les fichiers produits et les réglages enregistrés restent compatibles.
+
+### Un sélecteur FR | EN dans l'en-tête
+
+Toute l'interface — réglages, barre d'état, vue 3D, dialogues, messages — s'affiche désormais en français ou en anglais. Le choix se fait d'un clic dans l'en-tête ; il est enregistré avec les réglages et rechargé au démarrage, y compris dans l'exécutable Windows. En mode portable, la langue est appliquée dès le premier rendu, sans clignotement.
+
+### Des libellés qui suivent la langue jusque dans les exports
+
+Les préréglages et les couleurs de filament sont traduits à l'affichage. Le fichier 3MF déclare `xml:lang` (`fr-FR` ou `en-US`) et les exports de découpe utilisent des suffixes localisés ; les dimensions dans les noms de fichiers restent neutres.
+
+### Les notes de version restent en français
+
+L'historique affiché dans l'application conserve ses entrées d'origine, cohérentes avec `CHANGELOG.md` ; seul le cadre du modal est traduit.
+
+### Comment c'est vérifié
+
+Compilation TypeScript sans erreur, 118 tests unitaires au vert (dont la parité FR/EN des dictionnaires et le `xml:lang` du 3MF), build Vite complet, bundle hors-ligne et copie de présentation identiques au bit près.
 
 ## v1.5.9 — 2026-12-07
 

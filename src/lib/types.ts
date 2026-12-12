@@ -4,6 +4,7 @@ export type DimensionMode = 'outer' | 'inner';
 export type CameraViewKey = 'iso' | 'top' | 'front' | 'side';
 export type PresetKey = 'resin_default' | 'resin_xl' | 'resin_cup' | 'standard_bin';
 export type SplitAxis = 'x' | 'y';
+export type Lang = 'fr' | 'en';
 
 export interface PrinterSpec {
   id?: string;
@@ -48,6 +49,7 @@ export interface BacConfig extends BacParams {
   wireframe: boolean;
   showDimensions: boolean;
   activePreset: PresetKey | null;
+  lang: Lang;
 }
 
 export type Vec3 = [number, number, number];
@@ -87,12 +89,25 @@ export interface ChangelogEntry {
   sections: readonly ChangelogSection[];
 }
 
-export const APP_VERSION = '1.5.9';
+export const APP_VERSION = '1.6.0';
 export const CONFIG_LS_SETTINGS_KEY = 'bac3d_studio_settings_v1';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '1.5.9', date: '2026-12-07', tag: 'Actuelle', sections: [
+    version: '1.6.0', date: '2026-12-12', tag: 'Actuelle', sections: [
+      {
+        title: 'Internationalisation',
+        items: [
+          'Interface bilingue FR/EN : sélecteur dans l’en-tête, langue enregistrée avec les réglages et appliquée dès le premier rendu.',
+          'Tous les textes de l’interface sont traduits : inspecteur, barre d’état, vue 3D, dialogues, notifications et messages d’erreur.',
+          'Le 3MF déclare xml:lang selon la langue active et les suffixes des exports de découpe suivent la langue ; les cotes des noms de fichiers restent neutres.',
+          'Les entrées historiques du changelog restent en français ; seul le cadre du modal est traduit.',
+        ],
+      },
+    ],
+  },
+  {
+    version: '1.5.9', date: '2026-12-07', sections: [
       {
         title: 'Interface',
         items: [
@@ -511,6 +526,7 @@ export const INITIAL_CONFIG: BacConfig = {
   wireframe: false,
   showDimensions: true,
   activePreset: 'resin_default',
+  lang: 'fr',
 };
 
 export function clamp(val: number, min: number, max: number): number {

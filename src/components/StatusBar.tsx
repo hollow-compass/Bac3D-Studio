@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, Circle, LoaderCircle } from 'lucide-react';
 import { MeshStats, PrinterKey, PrinterSpec, ShapeType, getPrinterSpec } from '../lib/types';
+import { locale, t } from '../lib/i18n';
 
 export interface StatusBarProps {
   printer: PrinterKey;
@@ -27,19 +28,29 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
   const closeToLimit = margins.some(({ available, used }) => available - used < available * 0.1);
   const fit = stats.exceeds.length > 0 ? 'over' : closeToLimit ? 'tight' : 'ok';
   const fitTitle = stats.exceeds.length > 0
-    ? `Dépassement du plateau sur ${stats.exceeds.join(', ')} · ${printerSpec.name} (${printerSpec.x}×${printerSpec.y}×${printerSpec.z} mm)`
-    : `Compatible plateau ${printerSpec.name} (${printerSpec.x}×${printerSpec.y}×${printerSpec.z} mm) · marges X ${(
-        printerSpec.x - stats.topW
-      ).toFixed(1)} mm, Y ${(printerSpec.y - stats.topL).toFixed(1)} mm, Z ${(
-        printerSpec.z - stats.height
-      ).toFixed(1)} mm`;
+    ? t('ui.status.overTitle', {
+        axes: stats.exceeds.join(', '),
+        printer: printerSpec.name,
+        x: printerSpec.x,
+        y: printerSpec.y,
+        z: printerSpec.z,
+      })
+    : t('ui.status.fitTitle', {
+        printer: printerSpec.name,
+        x: printerSpec.x,
+        y: printerSpec.y,
+        z: printerSpec.z,
+        mx: (printerSpec.x - stats.topW).toFixed(1),
+        my: (printerSpec.y - stats.topL).toFixed(1),
+        mz: (printerSpec.z - stats.height).toFixed(1),
+      });
   const marginPercent = Math.max(0, Math.min(100, (minimumMargin / Math.max(1, Math.min(printerSpec.x, printerSpec.y, printerSpec.z))) * 100));
   const overAxes = stats.exceeds.map((item) => item.trim().charAt(0)).join(', ');
   const statusCopy = fit === 'over'
-    ? `Dépassement · ${overAxes}`
+    ? t('ui.status.over', { axes: overAxes })
     : fit === 'tight'
-      ? `Proche limite · marge ${minimumMargin.toFixed(1)} mm`
-      : `Tient sur ${printerSpec.name} · marge ${minimumMargin.toFixed(1)} mm`;
+      ? t('ui.status.tight', { margin: minimumMargin.toFixed(1) })
+      : t('ui.status.fits', { printer: printerSpec.name, margin: minimumMargin.toFixed(1) });
   const statusStyle = fit === 'over'
     ? 'border-rose-500/40 bg-rose-500/10 text-rose-300'
     : fit === 'tight'
@@ -48,20 +59,30 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
 
   return (
     <div className="bg-cad-panel border-t border-cad-border px-4 h-8 flex items-center gap-3 font-mono text-[0.71875rem] tabular-nums overflow-hidden shrink-0 whitespace-nowrap">
-      <Metric label="Base" value={`${baseDims} mm`} title={`Dimensions Base (Z=0) : ${baseDims} mm`} className="max-md:hidden" />
+      <Metric label={t('ui.status.base')} value={`${baseDims} mm`} title={t('ui.status.baseTitle', { dims: baseDims })} className="max-md:hidden" />
       <Divider className="max-md:hidden" />
-      <Metric label="Haut" value={`${topDims} mm`} tone="text-prusa-400" title={`Hors-tout Haut (Dépouille + Rebord) : ${topDims} mm`} className="max-md:hidden" />
+      <Metric label={t('ui.status.top')} value={`${topDims} mm`} tone="text-prusa-400" title={t('ui.status.topTitle', { dims: topDims })} className="max-md:hidden" />
       <Divider className="max-md:hidden" />
       <Metric
-        label={stats.fillLevelPct < 100 ? `Résine ${stats.fillLevelPct}%` : 'Résine'}
+        label={stats.fillLevelPct < 100 ? t('ui.status.resinPct', { pct: stats.fillLevelPct }) : t('ui.status.resin')}
         value={`${stats.resinFillMl.toFixed(1)} mL`}
         tone="text-emerald-300"
-        title={`Capacité estimée totale (100 %) : ${stats.capacityMl.toFixed(1)} mL · Résine estimée (${stats.fillLevelPct} %) : ${stats.resinFillMl.toFixed(1)} mL`}
+        title={t('ui.status.resinTitle', {
+          capacity: stats.capacityMl.toFixed(1),
+          pct: stats.fillLevelPct,
+          fill: stats.resinFillMl.toFixed(1),
+        })}
       />
       <Divider />
-      <Metric label="Volume" value={`${stats.volumeCm3.toFixed(1)} cm³`} title={`Volume du modèle : ${stats.volumeCm3.toFixed(1)} cm³`} className="hidden xl:block" />
+      <Metric label={t('ui.status.volume')} value={`${stats.volumeCm3.toFixed(1)} cm³`} title={t('ui.status.volumeTitle', { volume: stats.volumeCm3.toFixed(1) })} className="hidden xl:block" />
       <Divider className="hidden xl:block" />
-      <Metric label="Triangles" value={stats.triangleCount.toLocaleString('fr-FR')} tone="text-sky-300" title={`${stats.triangleCount.toLocaleString('fr-FR')} triangles`} className="hidden 2xl:block" />
+      <Metric
+        label={t('ui.status.triangles')}
+        value={stats.triangleCount.toLocaleString(locale())}
+        tone="text-sky-300"
+        title={t(stats.triangleCount > 1 ? 'ui.status.trianglesMany' : 'ui.status.trianglesOne', { n: stats.triangleCount.toLocaleString(locale()) })}
+        className="hidden 2xl:block"
+      />
       <div className="min-w-0 flex-1" />
       <div
         title={fitTitle}
@@ -75,11 +96,11 @@ export function StatusBar({ printer, customPrinters, shape, stats, saveState }: 
           </span>
         )}
       </div>
-      <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-cad-border pl-3 text-slate-400 max-md:hidden" title={saveState === 'saved' ? 'Tous les réglages sont enregistrés.' : 'Enregistrement des réglages en cours…'}>
+      <div className="ml-1 flex shrink-0 items-center gap-1.5 border-l border-cad-border pl-3 text-slate-400 max-md:hidden" title={saveState === 'saved' ? t('ui.status.savedTitle') : t('ui.status.savingTitle')}>
         {saveState === 'saving'
           ? <LoaderCircle className="h-3 w-3 animate-spin text-sky-400" />
           : <Circle className="h-2 w-2 fill-emerald-400 text-emerald-400" />}
-        <span className="hidden xl:inline">{saveState === 'saved' ? 'Enregistré' : 'Enregistrement…'}</span>
+        <span className="hidden xl:inline">{saveState === 'saved' ? t('ui.status.saved') : t('ui.status.saving')}</span>
       </div>
     </div>
   );

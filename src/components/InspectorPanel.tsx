@@ -14,7 +14,8 @@ import { ResinSection } from './inspector/ResinSection';
 import { ShapeSection } from './inspector/ShapeSection';
 import { SplitSection } from './inspector/SplitSection';
 import { WallsSection } from './inspector/WallsSection';
-import { SectionTabs, SECTION_LABELS } from './SectionTabs';
+import { SectionTabs, SECTION_LABEL_KEYS } from './SectionTabs';
+import { t } from '../lib/i18n';
 
 export type NumericParamKey =
   | 'cornerRadius'
@@ -92,10 +93,10 @@ export function InspectorPanel({
         type="button"
         onClick={() => setSheetOpen((open) => !open)}
         aria-expanded={sheetOpen}
-        aria-label={sheetOpen ? 'Replier les réglages' : 'Déplier les réglages'}
+        aria-label={sheetOpen ? t('ui.inspector.sheetCollapse') : t('ui.inspector.sheetExpand')}
         className="hidden max-md:flex h-6 w-full shrink-0 cursor-pointer items-center justify-between border-b border-cad-border/60 px-3"
       >
-        <span className="text-[0.6875rem] uppercase tracking-wide text-slate-400">{SECTION_LABELS[section]}</span>
+        <span className="text-[0.6875rem] uppercase tracking-wide text-slate-400">{t(SECTION_LABEL_KEYS[section])}</span>
         {sheetOpen ? (
           <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
         ) : (
@@ -108,7 +109,7 @@ export function InspectorPanel({
           <div className="hidden md:flex items-center gap-2 border-b border-cad-border px-3 py-2">
             <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden="true" />
             <h2 className="text-[0.6875rem] font-semibold uppercase tracking-wide text-slate-300">
-              Réglages du bac
+              {t('ui.inspector.title')}
             </h2>
           </div>
           <PresetChips config={config} onApplyPreset={onApplyPreset} />

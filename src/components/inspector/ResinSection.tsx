@@ -1,5 +1,6 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Beaker } from 'lucide-react';
+import { t } from '../../lib/i18n';
 import { BacConfig, MeshStats, PARAM_LIMITS } from '../../lib/types';
 import type { NumericParamKey } from '../InspectorPanel';
 import { SLIDER_COMMIT_DELAY_MS } from '../ParamSlider';
@@ -45,12 +46,12 @@ export function ResinSection({ config, stats, onNumericParam }: ResinSectionProp
     <section className="bg-cad-card border border-cad-border rounded-xl p-3.5 space-y-3">
       <SectionHeader
         Icon={Beaker}
-        title="Coulée de résine"
+        title={t('insp.resin.title')}
         summary={`${fillDraft} % · ${stats.resinFillMl.toFixed(1)} mL`}
       />
       <div className="space-y-2 rounded-lg border border-emerald-500/15 bg-emerald-500/[0.04] p-3">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <label htmlFor="range-fill-level" className="font-medium text-slate-200">Niveau de coulée résine</label>
+          <label htmlFor="range-fill-level" className="font-medium text-slate-200">{t('insp.resin.fillLevel')}</label>
           <span className="shrink-0 font-mono tabular-nums font-semibold text-emerald-300">
             {fillDraft} % · {stats.resinFillMl.toFixed(1)} mL
           </span>
@@ -90,11 +91,11 @@ export function ResinSection({ config, stats, onNumericParam }: ResinSectionProp
               </button>
             ))}
           </div>
-          <span className="font-mono text-[0.6875rem] tabular-nums text-slate-500">Max : {stats.capacityMl.toFixed(1)} mL</span>
+          <span className="font-mono text-[0.6875rem] tabular-nums text-slate-500">{t('insp.resin.max', { value: stats.capacityMl.toFixed(1) })}</span>
         </div>
       </div>
       <p className="text-[0.6875rem] leading-relaxed text-slate-500">
-        Estimation du volume de résine selon la géométrie intérieure et le niveau choisi.
+        {t('insp.resin.estimate')}
       </p>
     </section>
   );

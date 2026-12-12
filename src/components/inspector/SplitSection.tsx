@@ -1,5 +1,6 @@
 import { ChangeEvent } from 'react';
 import { Scissors } from 'lucide-react';
+import { t } from '../../lib/i18n';
 import { PARAM_LIMITS } from '../../lib/types';
 import type { SplitPanelState } from '../InspectorPanel';
 import { SectionHeader } from './SectionHeader';
@@ -10,11 +11,11 @@ interface SplitSectionProps {
 
 export function SplitSection({ split }: SplitSectionProps) {
   const status = split.loading
-    ? 'Calcul de la coupe…'
+    ? t('insp.split.calculating')
     : split.error
       ? split.error
       : split.hasPreview
-        ? 'Aperçu de coupe actif'
+        ? t('insp.split.previewActive')
         : '';
   const statusTone = split.error ? 'text-rose-300' : 'text-violet-200';
 
@@ -22,8 +23,8 @@ export function SplitSection({ split }: SplitSectionProps) {
     <section className="bg-cad-card border border-cad-border rounded-xl p-3.5 space-y-3">
       <SectionHeader
         Icon={Scissors}
-        title="Découpe en deux pièces"
-        summary={split.enabled ? `${split.axis.toUpperCase()} · ±${split.limit.toFixed(1)} mm` : 'désactivée'}
+        title={t('insp.split.title')}
+        summary={split.enabled ? `${split.axis.toUpperCase()} · ±${split.limit.toFixed(1)} mm` : t('insp.split.disabled')}
       />
       <label className="flex items-center gap-2 rounded-lg border border-violet-500/20 bg-violet-500/[0.06] px-2.5 py-2 text-xs text-slate-200 cursor-pointer">
         <input
@@ -32,24 +33,24 @@ export function SplitSection({ split }: SplitSectionProps) {
           onChange={(event) => split.onToggle(event.target.checked)}
           className="accent-violet-500"
         />
-        Activer la découpe
+        {t('insp.split.enable')}
       </label>
       {split.enabled && (
         <div className="space-y-3">
           <label className="flex items-center justify-between gap-3 text-xs text-slate-400">
-            Plan vertical
+            {t('insp.split.verticalPlane')}
             <select
               value={split.axis}
               onChange={(event) => split.onAxis(event.target.value as 'x' | 'y')}
               className="rounded-lg border border-cad-border bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-violet-500"
             >
-              <option value="x">Axe X</option>
-              <option value="y">Axe Y</option>
+              <option value="x">{t('insp.split.axisX')}</option>
+              <option value="y">{t('insp.split.axisY')}</option>
             </select>
           </label>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <label htmlFor="split-position" className="text-slate-300">Position du plan</label>
+              <label htmlFor="split-position" className="text-slate-300">{t('insp.split.position')}</label>
               <span className="font-mono tabular-nums text-violet-200">
                 {split.effectivePosition.toFixed(1)} mm <span className="text-slate-500">· ±{split.limit.toFixed(1)}</span>
               </span>
@@ -67,7 +68,7 @@ export function SplitSection({ split }: SplitSectionProps) {
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <label htmlFor="split-clearance" className="text-slate-300">Jeu des clés</label>
+              <label htmlFor="split-clearance" className="text-slate-300">{t('insp.split.keyClearance')}</label>
               <span className="font-mono tabular-nums text-violet-200">{split.keyClearance.toFixed(2)} mm</span>
             </div>
             <input
@@ -88,7 +89,7 @@ export function SplitSection({ split }: SplitSectionProps) {
               onChange={(event) => split.onSeparated(event.target.checked)}
               className="accent-violet-500"
             />
-            Pièces séparées
+            {t('insp.split.separated')}
           </label>
           {(status || split.loading) && (
             <p role={split.error ? 'alert' : 'status'} className={`min-h-4 text-[0.75rem] ${statusTone}`}>
@@ -106,14 +107,14 @@ export function SplitSection({ split }: SplitSectionProps) {
               onClick={split.onExport3MF}
               className="rounded-lg bg-violet-600 px-2 py-2 text-[0.75rem] font-semibold text-white transition-colors duration-150 hover:bg-violet-500 cursor-pointer"
             >
-              Exporter coupe 3MF
+              {t('insp.split.export3MF')}
             </button>
             <button
               type="button"
               onClick={split.onExportZip}
               className="rounded-lg border border-violet-500/40 bg-violet-500/10 px-2 py-2 text-[0.75rem] font-semibold text-violet-200 transition-colors duration-150 hover:bg-violet-500/20 cursor-pointer"
             >
-              ZIP des STL
+              {t('insp.split.exportZip')}
             </button>
           </div>
         </div>

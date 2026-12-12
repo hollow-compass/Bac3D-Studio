@@ -11,6 +11,7 @@ import {
   getPrinterSpec,
   Triangle,
 } from '../lib/types';
+import { filamentTitle, t, type I18nKey } from '../lib/i18n';
 import {
   DimAnchor,
   buildBinMeshPair,
@@ -20,11 +21,11 @@ import {
   rebuildPrintBedGroup,
 } from '../lib/sceneBuilders';
 
-const CAMERA_VIEWS: ReadonlyArray<{ id: CameraViewKey; label: string }> = [
-  { id: 'iso', label: 'Iso' },
-  { id: 'top', label: 'Dessus' },
-  { id: 'front', label: 'Face' },
-  { id: 'side', label: 'Côté' },
+const CAMERA_VIEWS: ReadonlyArray<{ id: CameraViewKey; labelKey: I18nKey }> = [
+  { id: 'iso', labelKey: 'ui.viewport.iso' },
+  { id: 'top', labelKey: 'ui.viewport.top' },
+  { id: 'front', labelKey: 'ui.viewport.front' },
+  { id: 'side', labelKey: 'ui.viewport.side' },
 ];
 
 interface BinViewport3DProps {
@@ -595,7 +596,7 @@ export function BinViewport3D({
             }`}
           >
             <Eye className="w-3.5 h-3.5 text-sky-400" />
-            <span>Transparence</span>
+            <span>{t('ui.viewport.xray')}</span>
           </button>
 
           <button
@@ -608,7 +609,7 @@ export function BinViewport3D({
             }`}
           >
             <Grid3X3 className="w-3.5 h-3.5 text-purple-400" />
-            <span>Filaire</span>
+            <span>{t('ui.viewport.wireframe')}</span>
           </button>
 
           <button
@@ -621,7 +622,7 @@ export function BinViewport3D({
             }`}
           >
             <Maximize2 className="w-3.5 h-3.5 text-sky-400" />
-            <span>Cotation 3D</span>
+            <span>{t('ui.viewport.dimensions')}</span>
           </button>
 
           <div className="h-5 w-px bg-cad-border mx-0.5 hidden sm:block" />
@@ -635,7 +636,7 @@ export function BinViewport3D({
                 onClick={() => moveCameraToView(v.id)}
                 className="px-2 py-1 rounded-md text-[0.75rem] font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {v.label}
+                {t(v.labelKey)}
               </button>
             ))}
           </div>
@@ -643,25 +644,26 @@ export function BinViewport3D({
           <button
             type="button"
             onClick={onResetCamera}
-            title="Recentrer la vue 3D"
+            title={t('ui.viewport.resetTitle')}
             className="px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 border border-transparent flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5 text-prusa-400" />
-            <span className="hidden xl:inline">Recentrer</span>
+            <span className="hidden xl:inline">{t('ui.viewport.reset')}</span>
           </button>
         </div>
 
         {/* Nuancier d'aperçu */}
         <div className="pointer-events-auto bg-cad-panel/95 border border-cad-border px-3 py-1.5 rounded-xl shadow-xl flex items-center gap-2">
-          <span className="text-[0.75rem] text-slate-400 hidden sm:inline whitespace-nowrap">Aperçu :</span>
+          <span className="text-[0.75rem] text-slate-400 hidden sm:inline whitespace-nowrap">{t('ui.viewport.preview')}</span>
           {FILAMENT_COLORS.map((swatch) => {
             const active = config.filamentColor === swatch.hex;
+            const title = filamentTitle(swatch.hex, swatch.title);
             return (
               <button
                 key={swatch.hex}
                 type="button"
-                title={swatch.title}
-                aria-label={swatch.title}
+                title={title}
+                aria-label={title}
                 onClick={() => onSelectColor(swatch.hex)}
                 style={{ backgroundColor: swatch.hex }}
                 className={`w-4 h-4 rounded-full transition-transform cursor-pointer ${
@@ -679,9 +681,9 @@ export function BinViewport3D({
       {webglLost && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-cad-bg/95 p-6">
           <div className="max-w-sm rounded-xl border border-cad-border bg-cad-panel p-5 text-center space-y-2">
-            <p className="text-sm font-semibold text-white">Rendu WebGL temporairement indisponible</p>
+            <p className="text-sm font-semibold text-white">{t('ui.viewport.webglTitle')}</p>
             <p className="text-xs text-slate-400">
-              Vos exports .STL et .3MF restent pleinement fonctionnels.
+              {t('ui.viewport.webglBody')}
             </p>
           </div>
         </div>

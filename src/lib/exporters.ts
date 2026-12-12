@@ -1,4 +1,5 @@
 import { generateBinTriangles, resolveBinGeometry } from './geometry';
+import { locale } from './i18n';
 import { BacParams, PrinterKey, PrinterSpec, SplitAxis, Triangle, Vec3, getPrinterSpec } from './types';
 
 export interface ZipEntryInput {
@@ -242,7 +243,7 @@ export function export3MFBlob(cfg: BacParams, printerKey: PrinterKey, precompute
 
   const xmlParts: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>\n',
-    '<model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n',
+    `<model unit="millimeter" xml:lang="${locale()}" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n`,
     '  <metadata name="Title">Bac3D Studio</metadata>\n',
     '  <metadata name="Designer">Bac3D Studio</metadata>\n',
     '  <resources>\n',

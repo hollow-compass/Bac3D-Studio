@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { PRESETS, type Triangle } from '../types';
+import { setLang } from '../i18n';
 import { generateBinTriangles } from '../geometry';
 import {
   buildZipArchive,
@@ -77,6 +78,10 @@ describe('exporters — archive ZIP', () => {
 });
 
 describe('exporters — 3MF', () => {
+  afterEach(() => {
+    setLang('fr');
+  });
+
   it('retourne un blob 3MF non vide avec le type attendu', async () => {
     const blob = export3MFBlob(PRESETS.resin_default, 'mk4', singleTriangle);
     expect(blob.size).toBeGreaterThan(0);
@@ -84,5 +89,16 @@ describe('exporters — 3MF', () => {
 
     const bytes = await bytesOf(blob);
     expect(new DataView(bytes.buffer).getUint32(0, true)).toBe(0x04034b50);
+  });
+
+  it('déclare xml:lang selon la langue active', async () => {
+    const readModel = async (): Promise<string> =>
+      new TextDecoder().decode(await bytesOf(export3MFBlob(PRESETS.resin_default, 'mk4', singleTriangle)));
+
+    setLang('fr');
+    expect(await readModel()).toContain('xml:lang="fr-FR"');
+
+    setLang('en');
+    expect(await readModel()).toContain('xml:lang="en-US"');
   });
 });

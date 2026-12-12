@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { t } from './i18n';
 import { MeshStats, PrinterKey, PrinterSpec, ShapeType, Triangle, getPrinterSpec } from './types';
 
 export interface DimAnchor {
@@ -390,7 +391,9 @@ export function rebuildDimensionsGroup(
   );
   anchors.baseX = {
     pos: new THREE.Vector3(0, yFrontBase, 0.3),
-    text: isRound ? `Ø Base ${stats.baseW.toFixed(1)} mm` : `Base X ${stats.baseW.toFixed(1)} mm`,
+    text: isRound
+      ? t('lib.scene.baseRound', { value: stats.baseW.toFixed(1) })
+      : t('lib.scene.baseX', { value: stats.baseW.toFixed(1) }),
   };
 
   if (Math.abs(stats.topW - stats.baseW) > 0.15) {
@@ -403,7 +406,9 @@ export function rebuildDimensionsGroup(
     );
     anchors.topX = {
       pos: new THREE.Vector3((stats.topMinX + stats.topMaxX) * 0.5, yFrontTop, stats.height),
-      text: isRound && !stats.hasSpout ? `Ø Haut ${stats.topW.toFixed(1)} mm` : `Haut X ${stats.topW.toFixed(1)} mm`,
+      text: isRound && !stats.hasSpout
+        ? t('lib.scene.topRound', { value: stats.topW.toFixed(1) })
+        : t('lib.scene.topX', { value: stats.topW.toFixed(1) }),
     };
   } else {
     anchors.topX = null;
@@ -419,7 +424,7 @@ export function rebuildDimensionsGroup(
     );
     anchors.baseY = {
       pos: new THREE.Vector3(xRightBase, 0, 0.3),
-      text: `Base Y ${stats.baseL.toFixed(1)} mm`,
+      text: t('lib.scene.baseY', { value: stats.baseL.toFixed(1) }),
     };
   } else {
     anchors.baseY = null;
@@ -434,7 +439,7 @@ export function rebuildDimensionsGroup(
   );
   anchors.heightZ = {
     pos: new THREE.Vector3(xLeftTop, -stats.topL * 0.5, stats.height * 0.5),
-    text: `Z ${stats.height.toFixed(1)} mm`,
+    text: t('lib.scene.z', { value: stats.height.toFixed(1) }),
   };
 
   return anchors;

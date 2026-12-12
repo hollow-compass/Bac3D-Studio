@@ -1,4 +1,5 @@
 import { getWebViewBridge } from './lib/settingsBridge';
+import { t } from './lib/i18n';
 
 /**
  * Enregistrement du service worker, fait a la main (pas de module virtuel) pour ne
@@ -47,11 +48,11 @@ function afficherBandeauMaj(registration: ServiceWorkerRegistration) {
   barre.style.cssText = STYLE_BARRE;
 
   const texte = document.createElement('span');
-  texte.textContent = 'Nouvelle version disponible';
+  texte.textContent = t('lib.pwa.update');
 
   const recharger = document.createElement('button');
   recharger.type = 'button';
-  recharger.textContent = 'Recharger';
+  recharger.textContent = t('lib.pwa.reload');
   recharger.style.cssText = [
     'padding:6px 14px',
     'border-radius:8px',
@@ -67,7 +68,7 @@ function afficherBandeauMaj(registration: ServiceWorkerRegistration) {
   const ignorer = document.createElement('button');
   ignorer.type = 'button';
   ignorer.textContent = '×';
-  ignorer.setAttribute('aria-label', 'Ignorer cette mise a jour');
+  ignorer.setAttribute('aria-label', t('lib.pwa.dismiss'));
   ignorer.style.cssText = [
     'background:none',
     'border:0',

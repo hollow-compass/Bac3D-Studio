@@ -1,4 +1,5 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
+import { t } from './i18n';
 import { INITIAL_CONFIG } from './types';
 import type { Triangle, Vec3, SplitAxis } from './types';
 
@@ -65,9 +66,9 @@ export async function checkClosedMesh(triangles: Triangle[]): Promise<{ closed: 
   try {
     solid = new kernel.Manifold(mesh);
     const status = solid.status();
-    return { closed: status === 'NoError', message: status === 'NoError' ? 'Maillage fermé et orienté.' : String(status) };
+    return { closed: status === 'NoError', message: status === 'NoError' ? t('lib.split.closed') : String(status) };
   } catch (error) {
-    return { closed: false, message: error instanceof Error ? error.message : 'Maillage non fermé.' };
+    return { closed: false, message: error instanceof Error ? error.message : t('lib.split.open') };
   } finally {
     solid?.delete?.(); mesh.delete?.();
   }
@@ -128,10 +129,8 @@ export interface SplitResult {
   notice: string | null;
 }
 
-const NOTICE_NO_KEY =
-  'Coupe lisse : aucune clé ne peut être ancrée à ce plan (paroi trop fine ou plan trop près du bord).';
-const NOTICE_SINGLE_KEY =
-  'Une seule clé a pu être ancrée : la seconde manque de matière de ce côté du plan.';
+const NOTICE_NO_KEY = 'lib.split.notice.noKey';
+const NOTICE_SINGLE_KEY = 'lib.split.notice.singleKey';
 
 export async function splitClosedMesh(
   triangles: Triangle[],
@@ -151,12 +150,12 @@ export async function splitClosedMesh(
     try {
       solid = new kernel.Manifold(mesh);
     } catch (error) {
-      const detail = error instanceof Error ? error.message : 'erreur du noyau';
-      throw new Error(`Maillage non fermé (${detail}) : découpe annulée.`);
+      const detail = error instanceof Error ? error.message : t('lib.split.error.kernel');
+      throw new Error(t('lib.split.error.notClosed', { detail }));
     }
     const meshStatus = solid.status();
     if (meshStatus !== 'NoError') {
-      throw new Error(`Maillage non fermé (${meshStatus}) : découpe annulée.`);
+      throw new Error(t('lib.split.error.notClosed', { detail: meshStatus }));
     }
 
     const [positive, negative] = solid.splitByPlane(axis === 'x' ? [1, 0, 0] : [0, 1, 0], position);
@@ -165,7 +164,7 @@ export async function splitClosedMesh(
       const negStatus = negative.status();
       const splitStatus = posStatus !== 'NoError' ? posStatus : negStatus;
       if (splitStatus !== 'NoError') {
-        throw new Error(`La coupe a produit un maillage invalide (${splitStatus}) : découpe annulée.`);
+        throw new Error(t('lib.split.error.splitInvalid', { status: splitStatus }));
       }
       const keyZ = Math.max(3, Math.min(height - 8, height * 0.55));
       const tanDraft = Math.tan(((Number.isFinite(draftDeg) ? draftDeg : 0) * Math.PI) / 180);
@@ -209,8 +208,8 @@ export async function splitClosedMesh(
       if (centers.length === 0) {
         const first = extract(positive);
         const second = extract(negative);
-        if (!first.length || !second.length) throw new Error('Le plan de coupe doit traverser le bac.');
-        return { parts: [first, second], keyStatus: 'none', notice: NOTICE_NO_KEY };
+        if (!first.length || !second.length) throw new Error(t('lib.split.error.plane'));
+        return { parts: [first, second], keyStatus: 'none', notice: t(NOTICE_NO_KEY) };
       }
 
       const makeKey = (female: boolean, tangent: number) => {
@@ -243,15 +242,15 @@ export async function splitClosedMesh(
         const negativeStatus = keyedNegative.status();
         const keyedStatus = maleStatus !== 'NoError' ? maleStatus : negativeStatus;
         if (keyedStatus !== 'NoError') {
-          throw new Error(`Les clés ont produit un maillage invalide (${keyedStatus}) : découpe annulée.`);
+          throw new Error(t('lib.split.error.keysInvalid', { status: keyedStatus }));
         }
         const first = extract(maleUnion);
         const second = extract(keyedNegative);
-        if (!first.length || !second.length) throw new Error('Le plan de coupe doit traverser le bac.');
+        if (!first.length || !second.length) throw new Error(t('lib.split.error.plane'));
         return {
           parts: [first, second],
           keyStatus,
-          notice: keyStatus === 'both' ? null : NOTICE_SINGLE_KEY,
+          notice: keyStatus === 'both' ? null : t(NOTICE_SINGLE_KEY),
         };
       } finally {
         maleUnion.delete(); cavityUnion.delete(); keyedNegative.delete();

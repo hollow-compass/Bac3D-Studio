@@ -2,6 +2,15 @@
 
 Toutes les évolutions notables de **Bac3D Studio** sont documentées dans ce fichier.
 
+## [1.6.0] — 2026-12-12
+
+### Internationalisation
+- **Interface bilingue FR/EN** : moteur i18n typé (`src/lib/i18n/`), dictionnaires par domaine, sélecteur `FR | EN` dans l'en-tête ; la langue est persistée dans `config/settings.json` / localStorage et appliquée dès le premier rendu (aucun flash en mode WebView2).
+- **Couverture complète** : en-tête, inspecteur, barre d'état, viewport 3D, dialogues, notifications, messages d'erreur de découpe et écran de secours ; noms de préréglages et couleurs de filament traduits à l'affichage.
+- **Exports** : `xml:lang` du 3MF (`fr-FR` / `en-US`) et suffixes de découpe (`_coupe`/`_split`, `_pieces`/`_parts`) suivent la langue ; cotes des noms de fichiers inchangées.
+- **Contenu du changelog** : les entrées historiques restent en français (source `CHANGELOG.md`) ; seul le cadre du modal est traduit.
+- **Tests** : nouveau `i18n.test.ts` (parité FR/EN, unicité des clés, interpolation, bascule, données traduites) et vérification du `xml:lang` 3MF. Suite : 7 fichiers, 118 tests.
+
 ## [1.5.9] — 2026-12-07
 
 ### Interface

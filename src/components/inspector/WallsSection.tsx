@@ -1,4 +1,5 @@
 import { Layers3 } from 'lucide-react';
+import { t } from '../../lib/i18n';
 import { BacConfig, PARAM_LIMITS } from '../../lib/types';
 import type { NumericParamKey } from '../InspectorPanel';
 import { ParamSlider } from '../ParamSlider';
@@ -16,12 +17,12 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
     <section className="bg-cad-card border border-cad-border rounded-xl p-3.5 space-y-3.5">
       <SectionHeader
         Icon={Layers3}
-        title="Parois & démoulage"
+        title={t('insp.walls.title')}
         summary={`${config.wallThickness.toFixed(1).replace('.', ',')} mm`}
       />
       <ParamSlider
         id="input-wall"
-        label="Épaisseur des parois"
+        label={t('insp.walls.wallThickness')}
         value={config.wallThickness}
         min={PARAM_LIMITS.wallThickness.min}
         max={PARAM_LIMITS.wallThickness.max}
@@ -29,7 +30,7 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
         onChange={(v) => onNumericParam('wallThickness', v)}
         footer={
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="mr-1 text-[0.6875rem] text-slate-500">Raccourcis :</span>
+            <span className="mr-1 text-[0.6875rem] text-slate-500">{t('insp.walls.shortcuts')}</span>
             {WALL_QUICK_VALUES.map((val) => (
               <button
                 key={val}
@@ -49,7 +50,7 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
       />
       <ParamSlider
         id="input-bottom"
-        label="Épaisseur du fond"
+        label={t('insp.walls.bottomThickness')}
         value={config.bottomThickness}
         min={PARAM_LIMITS.bottomThickness.min}
         max={PARAM_LIMITS.bottomThickness.max}
@@ -58,7 +59,7 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
       />
       <ParamSlider
         id="input-chamfer"
-        label="Chanfrein inférieur (1re couche)"
+        label={t('insp.walls.bottomChamfer')}
         value={config.bottomChamfer}
         min={PARAM_LIMITS.bottomChamfer.min}
         max={PARAM_LIMITS.bottomChamfer.max}
@@ -67,7 +68,7 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
       />
       <ParamSlider
         id="input-fillet"
-        label="Congé intérieur fond (arrondi)"
+        label={t('insp.walls.innerFillet')}
         value={config.innerFillet}
         min={PARAM_LIMITS.innerFillet.min}
         max={PARAM_LIMITS.innerFillet.max}
@@ -77,7 +78,7 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
       />
       <ParamSlider
         id="input-draft"
-        label="Angle de dépouille (démoulage)"
+        label={t('insp.walls.draftAngle')}
         value={config.draftAngle}
         min={PARAM_LIMITS.draftAngle.min}
         max={PARAM_LIMITS.draftAngle.max}
@@ -91,7 +92,7 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
       <div className="space-y-3 border-t border-cad-border/70 pt-2">
         <ParamSlider
           id="input-lip-width"
-          label="Largeur rebord supérieur"
+          label={t('insp.walls.lipWidth')}
           value={config.lipWidth}
           min={PARAM_LIMITS.lipWidth.min}
           max={PARAM_LIMITS.lipWidth.max}
@@ -100,7 +101,7 @@ export function WallsSection({ config, onNumericParam }: WallsSectionProps) {
         />
         <ParamSlider
           id="input-lip-height"
-          label="Épaisseur du rebord"
+          label={t('insp.walls.lipHeight')}
           value={config.lipHeight}
           min={PARAM_LIMITS.lipHeight.min}
           max={PARAM_LIMITS.lipHeight.max}

@@ -27,7 +27,6 @@ import {
   DimensionMode,
   INITIAL_CONFIG,
   PARAM_LIMITS,
-  PRESET_META,
   PRESETS,
   PRINTERS,
   getPrinterSpec,
@@ -39,6 +38,7 @@ import {
   clamp,
 } from './lib/types';
 import { checkClosedMesh, splitClosedMesh } from './lib/manifoldSplit';
+import { presetTitle, setLang, t, useLang } from './lib/i18n';
 
 /** Délai de stabilisation avant de lancer une découpe Manifold (une seule à la fois). */
 const SPLIT_DEBOUNCE_MS = 220;
@@ -62,6 +62,9 @@ interface SplitPreviewMeta extends SplitJobParams {
 }
 
 export default function App() {
+  const lang = useLang();
+  const customLabel = t('common.custom');
+  const displayManufacturer = (m?: string) => (!m || m === 'Personnalisé' ? customLabel : m);
   const [config, setConfig] = useState<BacConfig>(loadInitialConfig);
   const [cameraResetSignal, setCameraResetSignal] = useState(0);
   const [showChangelog, setShowChangelog] = useState(false);
@@ -74,7 +77,7 @@ export default function App() {
     confirmLabel: string;
     resolve: (value: boolean) => void;
   } | null>(null);
-  const [manufacturer, setManufacturer] = useState(() => getPrinterSpec(loadInitialConfig().printer).manufacturer ?? 'Prusa');
+  const [manufacturer, setManufacturer] = useState(() => displayManufacturer(getPrinterSpec(loadInitialConfig().printer).manufacturer) ?? 'Prusa');
   const [customForm, setCustomForm] = useState(false);
   const [customDraft, setCustomDraft] = useState({ manufacturer: '', name: '', x: '220', y: '220', z: '250' });
   const [splitPreview, setSplitPreview] = useState<[Triangle[], Triangle[]] | null>(null);
@@ -112,6 +115,7 @@ export default function App() {
     return initWebViewSettingsSync(
       (loaded) => {
         skipNextSaveRef.current = true;
+        setLang(loaded.lang);
         setConfig(loaded);
         setCameraResetSignal((n) => n + 1);
       },
@@ -190,7 +194,7 @@ export default function App() {
           error:
             error instanceof Error && error.message
               ? error.message
-              : 'La géométrie n’a pas pu être calculée avec ces paramètres.',
+              : t('app.mesh.fallbackError'),
         };
       }
     },
@@ -320,7 +324,7 @@ export default function App() {
         splitPreviewMetaRef.current = null;
         setSplitPreview(null);
         setSplitPreviewNotice(null);
-        setSplitPreviewError(error instanceof Error ? error.message : 'Impossible de calculer cette coupe.');
+        setSplitPreviewError(error instanceof Error ? error.message : t('app.split.computeError'));
       })
       .finally(() => {
         const current = splitJobRef.current;
@@ -377,25 +381,25 @@ export default function App() {
 
   const handlePrinterChange = (printer: PrinterKey) => {
     setConfig((prev) => ({ ...prev, printer }));
-    notify('Imprimante sélectionnée', getPrinterSpec(printer, config.customPrinters).name);
+    notify(t('app.toast.printerSelected'), getPrinterSpec(printer, config.customPrinters).name);
   };
 
   const activePrinter = getPrinterSpec(config.printer, config.customPrinters);
-  useEffect(() => { setManufacturer(activePrinter.manufacturer ?? 'Personnalisé'); }, [activePrinter.manufacturer]);
-  const manufacturers = [...new Set([...Object.values(PRINTERS).map((p) => p.manufacturer ?? 'Prusa'), ...config.customPrinters.map((p) => p.manufacturer ?? 'Personnalisé')])];
-  const modelsForManufacturer = [...Object.values(PRINTERS).filter((p) => (p.manufacturer ?? 'Prusa') === manufacturer), ...config.customPrinters.filter((p) => (p.manufacturer ?? 'Personnalisé') === manufacturer)];
+  useEffect(() => { setManufacturer(displayManufacturer(activePrinter.manufacturer)); }, [activePrinter.manufacturer, customLabel]);
+  const manufacturers = [...new Set([...Object.values(PRINTERS).map((p) => p.manufacturer ?? 'Prusa'), ...config.customPrinters.map((p) => displayManufacturer(p.manufacturer))])];
+  const modelsForManufacturer = [...Object.values(PRINTERS).filter((p) => (p.manufacturer ?? 'Prusa') === manufacturer), ...config.customPrinters.filter((p) => displayManufacturer(p.manufacturer) === manufacturer)];
 
   const addCustomPrinter = () => {
     const x = Number(customDraft.x), y = Number(customDraft.y), z = Number(customDraft.z);
     if (!customDraft.name.trim() || !customDraft.manufacturer.trim() || ![x, y, z].every((n) => Number.isFinite(n) && n > 0 && n <= 2000)) {
-      notify('Dimensions invalides', 'Saisissez fabricant, modèle et volumes XYZ en mm'); return;
+      notify(t('app.toast.invalidDims'), t('app.toast.invalidDimsSub')); return;
     }
     const id = `custom-${Date.now()}`;
     const model = { id, manufacturer: customDraft.manufacturer.trim(), name: customDraft.name.trim(), x, y, z };
     setConfig((prev) => ({ ...prev, customPrinters: [...prev.customPrinters, model], printer: id }));
     setManufacturer(model.manufacturer);
     setCustomForm(false);
-    notify('Imprimante personnalisée ajoutée', `${x} × ${y} × ${z} mm`);
+    notify(t('app.toast.printerAdded'), `${x} × ${y} × ${z} mm`);
   };
 
   const handleShapeChange = (shape: ShapeType) => {
@@ -493,7 +497,7 @@ export default function App() {
     if (config.shape !== 'rect') return;
     setConfig((prev) => {
       const next = { ...prev, width: prev.length, length: prev.width, activePreset: null };
-      notify('Dimensions inversées', `X = ${next.width} mm · Y = ${next.length} mm`);
+      notify(t('app.toast.swapped'), `X = ${next.width} mm · Y = ${next.length} mm`);
       return next;
     });
   };
@@ -501,20 +505,21 @@ export default function App() {
   const handleApplyPreset = (presetKey: PresetKey) => {
     stackBackupRef.current = null;
     setConfig((prev) => ({ ...prev, ...PRESETS[presetKey], activePreset: presetKey }));
-    notify('Préréglage appliqué', PRESET_META[presetKey].title);
+    notify(t('app.toast.presetApplied'), presetTitle(presetKey));
   };
 
   const handleResetAll = () => {
     stackBackupRef.current = null;
-    setConfig(INITIAL_CONFIG);
+    // Réinitialiser les paramètres ne doit pas changer la langue de l'interface.
+    setConfig((prev) => ({ ...INITIAL_CONFIG, lang: prev.lang }));
     setCameraResetSignal((n) => n + 1);
-    notify('Paramètres réinitialisés', 'Configuration Coulure Résine Époxy restaurée');
+    notify(t('app.toast.reset'), t('app.toast.resetSub'));
   };
 
   /** Sortie de secours quand la génération échoue : retour aux réglages d'usine, persistés. */
   const handleResetGenerationError = () => {
     handleResetAll();
-    persistSettingsNow(INITIAL_CONFIG);
+    persistSettingsNow({ ...INITIAL_CONFIG, lang: configRef.current.lang });
   };
 
   /** Ouvre le dialogue de pré-vol et attend la décision explicite de l'utilisateur. */
@@ -525,7 +530,7 @@ export default function App() {
     confirmLabel?: string;
   }): Promise<boolean> =>
     new Promise<boolean>((resolve) => {
-      setPendingConfirm({ confirmLabel: 'Exporter quand même', ...options, resolve });
+      setPendingConfirm({ confirmLabel: t('app.confirm.exportAnyway'), ...options, resolve });
     });
 
   const confirmExport = async (): Promise<boolean> => {
@@ -533,10 +538,10 @@ export default function App() {
     // sur un maillage périmé ou vide sans qu'il comprenne pourquoi.
     if (meshError) {
       await askConfirm({
-        title: 'Export bloqué',
-        subtitle: 'La géométrie n’a pas pu être générée avec les paramètres actuels : aucun export n’est possible avant correction.',
-        items: [{ label: 'Génération', detail: meshError, level: 'block' }],
-        confirmLabel: 'Fermer',
+        title: t('app.export.blockedTitle'),
+        subtitle: t('app.export.blockedSubtitle'),
+        items: [{ label: t('app.export.item.generation'), detail: meshError, level: 'block' }],
+        confirmLabel: t('common.close'),
       });
       return false;
     }
@@ -560,7 +565,7 @@ export default function App() {
     }
 
     let closedLevel: PreflightItem['level'] = 'ok';
-    let closedDetail = 'Maillage étanche, prêt pour l’impression';
+    let closedDetail = t('app.export.closedOk');
     try {
       const mesh = await checkClosedMesh(triangles);
       if (!mesh.closed) {
@@ -570,25 +575,31 @@ export default function App() {
     } catch (error) {
       // Contrôle indisponible (WASM) : on avertit sans bloquer, l'export reste possible.
       closedLevel = 'warn';
-      closedDetail = `Contrôle indisponible : ${error instanceof Error ? error.message : 'erreur WASM'}`;
+      closedDetail = t('app.export.checkUnavailable', {
+        detail: error instanceof Error ? error.message : t('app.export.wasmError'),
+      });
     }
 
     const items: PreflightItem[] = [
-      { label: 'Maillage fermé', detail: closedDetail, level: closedLevel },
+      { label: t('app.export.item.mesh'), detail: closedDetail, level: closedLevel },
       {
-        label: 'Coordonnées',
-        detail: invalid ? `${invalid} triangle(s) à coordonnées non finies` : 'Toutes les coordonnées sont finies',
+        label: t('app.export.item.coords'),
+        detail: invalid
+          ? t('app.export.coords.invalid', { count: invalid })
+          : t('app.export.coords.ok'),
         level: invalid ? 'warn' : 'ok',
       },
       {
-        label: 'Triangles dégénérés',
-        detail: degenerate ? `${degenerate} triangle(s) d’aire < 1e-8` : 'Aucun triangle d’aire nulle',
+        label: t('app.export.item.degenerate'),
+        detail: degenerate
+          ? t('app.export.degenerate.invalid', { count: degenerate })
+          : t('app.export.degenerate.ok'),
         level: degenerate ? 'warn' : 'ok',
       },
       {
-        label: 'Plateau',
+        label: t('app.export.item.bed'),
         detail: stats.exceeds.length
-          ? `Dépassement sur ${stats.exceeds.join(', ')}`
+          ? t('app.export.exceeds', { axes: stats.exceeds.join(', ') })
           : `${activePrinter.name} · ${activePrinter.x}×${activePrinter.y}×${activePrinter.z} mm`,
         level: stats.exceeds.length ? 'warn' : 'ok',
       },
@@ -599,10 +610,10 @@ export default function App() {
     if (!blocked && !warned) return true;
 
     return askConfirm({
-      title: blocked ? 'Export bloqué' : 'Contrôle avant export',
+      title: blocked ? t('app.export.blockedTitle') : t('app.export.checkTitle'),
       subtitle: blocked
-        ? 'Le maillage n’est pas fermé : corrigez la géométrie avant d’exporter. Aucun export n’est possible dans cet état.'
-        : 'Aucun de ces points n’empêche l’export, mais vérifiez-les avant de continuer.',
+        ? t('app.export.blockedSubtitle2')
+        : t('app.export.warnSubtitle'),
       items,
     });
   };
@@ -612,7 +623,7 @@ export default function App() {
     const blob = export3MFBlob(config, config.printer, triangles);
     const filename = getExportFilename(config, '3mf');
     triggerDownload(blob, filename);
-    notify('Export 3MF réussi', `${filename} (${activePrinter.name})`);
+    notify(t('app.toast.export3mf'), `${filename} (${activePrinter.name})`);
   };
 
   const handleExportSTL = async () => {
@@ -620,7 +631,7 @@ export default function App() {
     const blob = exportSTLBlob(config, triangles);
     const filename = getExportFilename(config, 'stl');
     triggerDownload(blob, filename);
-    notify('Export STL réussi', filename);
+    notify(t('app.toast.exportStl'), filename);
   };
 
   const handleExportSplit = async (format: '3mf' | 'zip') => {
@@ -651,17 +662,23 @@ export default function App() {
       }
       if (layout.width > activePrinter.x + 0.01 || layout.length > activePrinter.y + 0.01) {
         const proceed = await askConfirm({
-          title: 'Pièces plus grandes que le plateau',
-          subtitle: `Mise en page des deux pièces : ${layout.width.toFixed(1)} × ${layout.length.toFixed(1)} mm · plateau ${activePrinter.name} ${activePrinter.x} × ${activePrinter.y} mm.`,
+          title: t('app.export.tooLargeTitle'),
+          subtitle: t('app.export.tooLargeSubtitle', {
+            w: layout.width.toFixed(1),
+            l: layout.length.toFixed(1),
+            printer: activePrinter.name,
+            px: activePrinter.x,
+            py: activePrinter.y,
+          }),
           items: [
             {
-              label: 'Mise en page',
+              label: t('app.export.item.layout'),
               detail: `${layout.width.toFixed(1)} × ${layout.length.toFixed(1)} mm`,
               level: 'warn',
             },
             {
-              label: 'Plateau',
-              detail: `${activePrinter.x} × ${activePrinter.y} mm — réduisez la taille ou changez d’imprimante`,
+              label: t('app.export.item.bed'),
+              detail: t('app.export.bedDetail', { x: activePrinter.x, y: activePrinter.y }),
               level: 'warn',
             },
           ],
@@ -671,10 +688,12 @@ export default function App() {
       const blob = format === '3mf'
         ? exportSplit3MFBlob(config, config.printer, parts, axis, layout)
         : await exportSplitStlZip(config, parts);
-      const filename = format === '3mf' ? getExportFilename(config, '3mf').replace('.3mf', '_coupe.3mf') : getExportFilename(config, 'stl').replace('.stl', '_pieces.zip');
+      const filename = format === '3mf'
+        ? getExportFilename(config, '3mf').replace('.3mf', `${t('app.export.splitSuffix')}.3mf`)
+        : getExportFilename(config, 'stl').replace('.stl', `${t('app.export.piecesSuffix')}.zip`);
       triggerDownload(blob, filename);
-      notify('Export des deux pièces réussi', filename);
-    } catch (error) { notify('Découpe impossible', error instanceof Error ? error.message : 'Vérifiez le maillage et le plan.'); }
+      notify(t('app.toast.exportSplit'), filename);
+    } catch (error) { notify(t('app.toast.splitFailed'), error instanceof Error ? error.message : t('app.toast.splitFailedSub')); }
   };
 
   const splitPanel: SplitPanelState = {
@@ -713,45 +732,67 @@ export default function App() {
                 type="button"
                 id="btn-changelog"
                 onClick={() => setShowChangelog(true)}
-                title="Voir le changelog (historique des versions)"
+                title={t('app.header.changelogTitle')}
                 className="px-1.5 py-0.5 rounded-md bg-prusa-500/15 hover:bg-prusa-500/25 border border-prusa-500/35 text-xs font-mono font-semibold text-prusa-400 transition-colors cursor-pointer"
               >
                 v{APP_VERSION}
               </button>
               <span className="hidden md:inline text-xs font-normal text-slate-400">
-                · Édition Résine &amp; Multi-imprimantes
+                {t('app.header.edition')}
               </span>
             </div>
             <p className="text-[0.75rem] text-slate-400 leading-tight whitespace-nowrap">
               {__OFFLINE_BUILD__
-                ? 'Générateur paramétrique STL / 3MF · Mode Portable Hors-Ligne'
-                : 'Générateur paramétrique STL / 3MF'}
+                ? t('app.header.subtitleOffline')
+                : t('app.header.subtitle')}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 bg-cad-card border border-cad-border rounded-xl px-2.5 py-1.5">
-            <label htmlFor="manufacturer-select" className="sr-only">Fabricant</label>
+            <label htmlFor="manufacturer-select" className="sr-only">{t('app.header.manufacturer')}</label>
             <select id="manufacturer-select" value={manufacturer} onChange={(e) => {
               const nextManufacturer = e.target.value; setManufacturer(nextManufacturer);
-              const next = [...Object.values(PRINTERS), ...config.customPrinters].find((p) => (p.manufacturer ?? 'Prusa') === nextManufacturer);
+              const next = [...Object.values(PRINTERS), ...config.customPrinters].find((p) => displayManufacturer(p.manufacturer) === nextManufacturer);
               if (next?.id) handlePrinterChange(next.id);
             }} className="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer">
               {manufacturers.map((brand) => <option key={brand} value={brand} className="bg-slate-900">{brand}</option>)}
             </select>
-            <label htmlFor="printer-select" className="sr-only">Modèle d’imprimante</label>
+            <label htmlFor="printer-select" className="sr-only">{t('app.header.printerModel')}</label>
             <select id="printer-select" value={config.printer} onChange={(e) => handlePrinterChange(e.target.value)} className="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer max-w-36">
               {modelsForManufacturer.map((p) => <option key={p.id} value={p.id} className="bg-slate-900">{p.name} · {p.x}×{p.y}×{p.z}</option>)}
             </select>
-            <button type="button" onClick={() => setCustomForm((v) => !v)} title="Ajouter une imprimante personnalisée" className="text-sky-300 text-sm px-1">＋</button>
+            <button type="button" onClick={() => setCustomForm((v) => !v)} title={t('app.header.addPrinter')} className="text-sky-300 text-sm px-1">＋</button>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t('app.header.lang')}
+            className="flex items-center rounded-xl border border-cad-border bg-cad-card overflow-hidden shrink-0"
+          >
+            {(['fr', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => { setLang(code); setConfig((prev) => ({ ...prev, lang: code })); }}
+                aria-pressed={lang === code}
+                className={`px-2.5 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-wide transition-colors cursor-pointer ${
+                  lang === code
+                    ? 'bg-sky-500/20 text-sky-300'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
           </div>
 
           <div className="relative shrink-0" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              title="Actions secondaires"
+              title={t('app.header.actions')}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               className="w-9 h-9 rounded-xl bg-cad-card hover:bg-slate-800 border border-cad-border text-slate-300 flex items-center justify-center text-base leading-none transition-colors cursor-pointer"
@@ -774,7 +815,7 @@ export default function App() {
                   className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                  Pivoter X↔Y
+                  {t('app.header.swap')}
                 </button>
                 <button
                   type="button"
@@ -786,7 +827,7 @@ export default function App() {
                   className="w-full px-3 py-2 rounded-lg text-left text-xs font-medium text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <span className="w-3.5 text-center text-sky-300 shrink-0">＋</span>
-                  Imprimante personnalisée
+                  {t('app.header.customPrinter')}
                 </button>
                 <div className="my-1 h-px bg-cad-border" />
                 <button
@@ -799,7 +840,7 @@ export default function App() {
                   className="w-full px-3 py-2 rounded-lg text-left text-xs font-semibold text-amber-300 hover:bg-amber-500/15 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                  Réinitialiser
+                  {t('app.header.reset')}
                 </button>
               </div>
             )}
@@ -812,7 +853,7 @@ export default function App() {
               className="px-3.5 py-2 rounded-xl bg-prusa-500 hover:bg-prusa-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg shadow-prusa-500/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>Exporter .3MF</span>
+              <span>{t('app.header.export3mf')}</span>
             </button>
 
             <button
@@ -821,7 +862,7 @@ export default function App() {
               className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>Exporter .STL</span>
+              <span>{t('app.header.exportStl')}</span>
             </button>
           </div>
         </div>
@@ -850,7 +891,7 @@ export default function App() {
             >
               <AlertTriangle className="w-4 h-4 shrink-0 text-rose-300" />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-rose-200">Géométrie impossible à générer</p>
+                <p className="text-xs font-semibold text-rose-200">{t('app.mesh.bannerTitle')}</p>
                 <p className="text-[0.75rem] text-rose-100/80 break-words">{meshError}</p>
               </div>
               <button
@@ -858,11 +899,11 @@ export default function App() {
                 onClick={handleResetGenerationError}
                 className="shrink-0 rounded-lg border border-rose-400/40 bg-rose-500/15 px-2.5 py-1.5 text-[0.75rem] font-semibold text-rose-100 transition-colors hover:bg-rose-500/25 cursor-pointer"
               >
-                Réinitialiser les paramètres
+                {t('app.mesh.bannerReset')}
               </button>
             </div>
           )}
-          <Suspense fallback={<div className="flex-1 min-h-[380px] flex items-center justify-center text-slate-400">Chargement de la vue 3D…</div>}><BinViewport3D
+          <Suspense fallback={<div className="flex-1 min-h-[380px] flex items-center justify-center text-slate-400">{t('app.viewport.loading')}</div>}><BinViewport3D
             config={config}
             triangles={viewportTriangles}
             previewParts={splitPreview}
@@ -895,7 +936,7 @@ export default function App() {
         title={pendingConfirm?.title ?? ''}
         subtitle={pendingConfirm?.subtitle}
         items={pendingConfirm?.items ?? []}
-        confirmLabel={pendingConfirm?.confirmLabel ?? 'Exporter quand même'}
+        confirmLabel={pendingConfirm?.confirmLabel ?? t('app.confirm.exportAnyway')}
         onConfirm={() => {
           pendingConfirm?.resolve(true);
           setPendingConfirm(null);
@@ -906,7 +947,7 @@ export default function App() {
         }}
       />
 
-      {customForm && <div className="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4"><div className="w-full max-w-md rounded-2xl border border-cad-border bg-cad-panel p-5 space-y-3"><h2 className="font-semibold text-white">Imprimante personnalisée</h2><div className="grid grid-cols-2 gap-2">{(['manufacturer','name','x','y','z'] as const).map((key) => <label key={key} className="text-xs text-slate-400">{({manufacturer:'Fabricant',name:'Modèle',x:'X (mm)',y:'Y (mm)',z:'Z (mm)'})[key]}<input value={customDraft[key]} onChange={(e) => setCustomDraft((d) => ({...d,[key]:e.target.value}))} className="mt-1 w-full rounded-lg bg-slate-900 border border-cad-border px-2 py-2 text-white" /></label>)}</div><div className="flex justify-end gap-2"><button onClick={() => setCustomForm(false)} className="px-3 py-2 text-slate-300">Annuler</button><button onClick={addCustomPrinter} className="px-3 py-2 rounded-lg bg-sky-600 text-white">Enregistrer</button></div></div></div>}
+      {customForm && <div className="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4"><div className="w-full max-w-md rounded-2xl border border-cad-border bg-cad-panel p-5 space-y-3"><h2 className="font-semibold text-white">{t('app.custom.title')}</h2><div className="grid grid-cols-2 gap-2">{(['manufacturer','name','x','y','z'] as const).map((key) => <label key={key} className="text-xs text-slate-400">{({manufacturer:t('app.custom.manufacturer'),name:t('app.custom.name'),x:t('app.custom.x'),y:t('app.custom.y'),z:t('app.custom.z')})[key]}<input value={customDraft[key]} onChange={(e) => setCustomDraft((d) => ({...d,[key]:e.target.value}))} className="mt-1 w-full rounded-lg bg-slate-900 border border-cad-border px-2 py-2 text-white" /></label>)}</div><div className="flex justify-end gap-2"><button onClick={() => setCustomForm(false)} className="px-3 py-2 text-slate-300">{t('common.cancel')}</button><button onClick={addCustomPrinter} className="px-3 py-2 rounded-lg bg-sky-600 text-white">{t('common.save')}</button></div></div></div>}
 
       {/* Notification toast */}
       <div

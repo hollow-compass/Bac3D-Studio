@@ -49,6 +49,7 @@ const serializedFields = [
   'keyClearance',
   'filamentColor',
   'activePreset',
+  'lang',
   'shape',
   'dimensionMode',
   'width',
